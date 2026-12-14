@@ -114,4 +114,11 @@ const CATEGORIES = [
     path: "categories/3d-ai/",
     icon: "💠",
   },
+  {
+    id: "ai-modeling-lab",
+    name: "AIモデリング検証ログ",
+    description: "AIで3Dモデルを作る新しい手法を毎朝調べて、実際に試した記録です。",
+    path: "categories/ai-modeling-lab/",
+    icon: "🔬",
+  },
 ];

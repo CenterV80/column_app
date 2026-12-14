@@ -4,6 +4,14 @@
 // categories.js so the item shows up on the right category page.
 const APPS = [
   {
+    name: "AIモデリング検証ログ 2026-12-14：Grog3D",
+    description: "Metaの新モデルGrog3D（写真数枚から穴のないシーンメッシュを生成）と低VRAM向け量子化版、クアッドリトポのHy3D PolyGen3.0、ComfyUIのDirect3D-V3ノードを調べ、コードを確認した記録です。",
+    path: "ai-modeling-lab-2026-12-14.html",
+    date: "2026-12-14",
+    icon: "🔬",
+    category: "ai-modeling-lab",
+  },
+  {
     name: "Maya MCP×ComfyUI 検証仕様書（姫路城）",
     description: "ClaudeにMaya MCPとComfyUI MCPを操作させ、参照画像から白壁の日本の城を再現できるかを検証する仕様書。テクスチャ生成ワークフロー、瓦のインスタンス大量配置、ビューポート画像による自己採点ループと停止条件、段階ごとの指示テンプレートまでまとめました。",
     path: "apps/maya-mcp-castle-spec/",
