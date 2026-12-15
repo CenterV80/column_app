@@ -4,6 +4,14 @@
 // categories.js so the item shows up on the right category page.
 const APPS = [
   {
+    name: "AIモデリング検証ログ 2026-12-16：Greenware",
+    description: "Pythonでゲームアセットを組みMCPでAIエージェントに直させるGreenwareを実際に入れて灯籠を作った記録。部品単位で作り直せるSeed3D 3.0、写真からリグ付きキャラを作るcharbaby、Blenderリトポ用スキルquad-retopologyも紹介します。",
+    path: "ai-modeling-lab-2026-12-16.html",
+    date: "2026-12-16",
+    icon: "🔬",
+    category: "ai-modeling-lab",
+  },
+  {
     name: "AIモデリング検証ログ 2026-12-14：Grog3D",
     description: "Metaの新モデルGrog3D（写真数枚から穴のないシーンメッシュを生成）と低VRAM向け量子化版、クアッドリトポのHy3D PolyGen3.0、ComfyUIのDirect3D-V3ノードを調べ、コードを確認した記録です。",
     path: "ai-modeling-lab-2026-12-14.html",
