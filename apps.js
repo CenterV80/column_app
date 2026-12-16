@@ -4,6 +4,14 @@
 // categories.js so the item shows up on the right category page.
 const APPS = [
   {
+    name: "UEマテリアル：液体が混ざるマジョーラ／虹色シェーダー",
+    description: "位置をsinで歪め、渦・二重歪み・奥の層の重ね合わせで、液体が中で混ざるように見せるUnlitマテリアル。マジョーラカラーと虹色（ピンク多めなど色の偏りも調整可）をブラウザでプレビューし、値入りのCustomノード用HLSLと、ノード一式を作るUE Pythonスクリプトを書き出せます。",
+    path: "apps/ue-liquid-majora/",
+    date: "2026-12-16",
+    icon: "🫧",
+    category: "ue",
+  },
+  {
     name: "AIモデリング検証ログ 2026-12-16：Greenware",
     description: "Pythonでゲームアセットを組みMCPでAIエージェントに直させるGreenwareを実際に入れて灯籠を作った記録。部品単位で作り直せるSeed3D 3.0、写真からリグ付きキャラを作るcharbaby、Blenderリトポ用スキルquad-retopologyも紹介します。",
     path: "ai-modeling-lab-2026-12-16.html",

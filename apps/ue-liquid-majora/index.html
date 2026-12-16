@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UEマテリアル：液体が混ざるマジョーラ／虹色シェーダー | column_app</title>
+<meta name="description" content="位置をsinで歪め、渦・二重歪み・内部の層で液体が中で混ざるような模様を作り、視線角度でマジョーラカラーや虹色に塗るUnlitシェーダーのプレビュー。調整した値入りのUE Customノード用HLSLと、ノード一式を自動生成するUE Pythonスクリプトを出力します。">
+<meta name="claude:search" content="UEマテリアル用の、位置を歪めて作るモヤモヤと、視線角度で色が変わるマジョーラカラー（玉虫色・カメレオン塗装）をブラウザで再現するWebGLプレビュー。渦・二重歪み・マーブル縞・内部の層（擬似的な奥行き）で液体が中で混ざるような模様を作れる。スライダーで歪み量や色を調整すると、その値を入れたUEのCustomノード用HLSLがその場で出力され、コピーできる。">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f3f7,#0c0b12);--panel:light-dark(#ffffff,#16141f);--ink:light-dark(#15131c,#ecebf3);--mute:light-dark(#5d5a6b,#9d99ad);--line:light-dark(#dddbe5,#2a2736);--acc:#1d2bd8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+pre{overflow-x:auto}code{overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:18px 16px 10px;max-width:1240px;margin:auto}
+h1{font-size:clamp(24px,4vw,38px);line-height:1.1;margin:0 0 4px;font-weight:700}
+header p{margin:0;color:var(--mute);font-size:14px}
+main{max-width:1240px;margin:auto;padding:0 16px 32px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+#view{position:relative;background:#07060b;border-radius:14px;overflow:hidden;aspect-ratio:4/3;touch-action:none;cursor:grab}
+@media(max-width:860px){#view{aspect-ratio:1/1}}
+#view canvas{display:block;width:100%;height:100%}
+#hint{position:absolute;left:12px;bottom:10px;color:#cfcbe0;font-size:13px;opacity:.8;pointer-events:none}
+#err{position:absolute;inset:0;display:none;place-items:center;color:#fff;padding:20px;text-align:center}
+</style>
+<header>
+<a href="../../categories/ue/index.html" style="display:inline-block;margin-bottom:8px;color:var(--mute);font-size:14px">← UEカテゴリに戻る</a>
+<h1>マジョーラ＋液体ミックス</h1>
+<p>位置を歪め・渦を巻かせ・奥の層を重ねて、中で液体が混ざるように見せるUnlitカラーのプレビュー。ドラッグで回転できます。</p>
+<p style="font-size:13px">公開: 2026-12-16</p>
+</header>
+<main>
+<section>
+<div id="view"><div id="hint">ドラッグで回転</div><div id="err"></div></div>
+</section>
+<style>
+aside{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+aside h2{font-size:15px;margin:14px 0 6px}aside h2:first-child{margin-top:0}
+.row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.4em;gap:8px;align-items:center;min-height:40px}
+.row label{font-size:14px}.row output{font:13px ui-monospace,monospace;text-align:end;color:var(--mute)}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+.seg button{flex:1 1 auto;min-height:40px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;font:inherit;font-size:14px;cursor:pointer;padding:0 10px}
+.seg button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cols{display:flex;gap:10px;flex-wrap:wrap}
+.cols label{display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--mute);gap:2px}
+input[type=color]{width:52px;height:40px;border:1px solid var(--line);border-radius:8px;background:none;padding:2px;cursor:pointer}
+.presets button{font-size:13px}
+</style>
+<aside id="ctl">
+<h2>形状</h2>
+<div class="seg" id="shape"></div>
+<h2>色モード</h2>
+<div class="seg" id="mode"></div>
+<h2>歪み（液体の混ざり）</h2>
+<div id="warpRows"></div>
+<h2>色</h2>
+<div id="paintRows"></div>
+<h2>虹色の偏り（虹色モード）</h2>
+<div id="strip" style="height:22px;border-radius:6px;margin:2px 0 4px"></div>
+<div id="rainRows"></div>
+<h2>マジョーラの3色（正面→中間→縁）</h2>
+<div class="cols" id="colors"></div>
+<p id="cost" style="font-size:13px;color:var(--mute);margin:10px 0 0"></p>
+<h2>プリセット</h2>
+<div class="seg presets" id="presets"></div>
+</aside>
+</main>
+
+<style>
+#code{max-width:1240px;margin:auto;padding:0 16px 40px}
+#code h2{font-size:20px;margin:0 0 6px}
+#code p{margin:0 0 10px;color:var(--mute);font-size:14px;max-width:70ch}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.bar button{min-height:44px;padding:0 18px;border-radius:8px;border:0;background:var(--acc);color:#fff;font:inherit;cursor:pointer}
+.bar span{font-size:13px;color:var(--mute)}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;font:13px/1.55 ui-monospace,Menlo,monospace;margin:0 0 14px}
+</style>
+<section id="code">
+<h2>UE用 Customノード（現在の値入り）</h2>
+<p>1つのCustomノードで、内部の層まで全部計算します。ループは使わず、層数・反復回数ぶん展開済みです。ページ上の物体は直径約1mとして cm に換算しています。</p>
+<p>入力：Pos = LocalPosition、Vl = CameraVector を TransformVector（World→Local）して Normalize、t = Fresnel（Exponent 1、BaseReflectFraction 0）、Time。Output Type は Float4（RGB：Emissive Color、A：表面のモヤ）。マテリアルは Shading Model を Unlit にします。</p>
+<div class="bar"><button id="copy1">コードをコピー</button><span id="msg1"></span></div>
+<pre><code id="hlsl1"></code></pre>
+<h2 style="margin-top:24px">UE Python で一発生成</h2>
+<p>マテリアル作成から、LocalPosition・CameraVector→TransformVector→Normalize・Fresnel・Time・Customノード・ComponentMask の配置と接続、Unlit 設定、保存までを一度に行います。Python Editor Script Plugin を有効にしてください。</p>
+<p>使い方：下をコピーして make_liquid_majora.py として保存し、Output Log の Cmd 欄で <code>py "C:/path/make_liquid_majora.py"</code> を実行します。同名のアセットがあれば作り直します。</p>
+<div class="bar"><button id="copy3">Pythonをコピー</button><span id="msg3"></span></div>
+<pre><code id="py1"></code></pre>
+
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const P={shape:'knot',mode:'majora',steps:3,scale:1.6,amount:0.5,speed:1,swirl:1.1,feed:0.55,band:2.6,layers:3,depth:0.16,moya:0.55,bias:0,bpos:0.09,nrm:0.1,metal:0.9,rough:0.22,coat:1,
+ c0:'#4d0d8c',c1:'#0d7359',c2:'#cc8c1a'};
+const LIQ={steps:3,amount:0.5,swirl:1.1,feed:0.55,band:2.6,layers:3,depth:0.16,moya:0.55};
+const SIMPLE={steps:2,amount:0.45,swirl:0,feed:0,band:1,layers:1,depth:0.16,moya:0.3};
+const PRE={
+ '液体ミックス':Object.assign({mode:'majora',c0:'#4d0d8c',c1:'#0d7359',c2:'#cc8c1a'},LIQ),
+ 'シンプル（軽量）':Object.assign({mode:'majora'},SIMPLE),
+ 'ピンク多め虹':{mode:'rainbow',steps:3,amount:0.5,swirl:1.1,feed:0.55,band:2.6,layers:3,depth:0.16,moya:0.5,bias:0.75,bpos:0.09},
+ 'マーブル虹':{mode:'rainbow',steps:3,amount:0.6,swirl:1.6,feed:0.8,band:4,layers:2,depth:0.12,moya:0.5,bias:0},
+ '紫緑金':{c0:'#4d0d8c',c1:'#0d7359',c2:'#cc8c1a'},
+ '青紫赤':{c0:'#1230b8',c1:'#7a1aa8',c2:'#d42a3a'},
+ '緑青紫':{c0:'#1a9a4a',c1:'#1446b8',c2:'#8a1fb0'},
+ '銅ピンク':{c0:'#b4501e',c1:'#c23d7a',c2:'#d9b45a'}};
+const RANGES=[
+ ['warp','steps','反復回数',1,3,1],
+ ['warp','scale','細かさ',0.3,5,0.05],
+ ['warp','amount','歪み量',0,1,0.01],
+ ['warp','speed','速さ',0,4,0.05],
+ ['warp','swirl','渦',0,3,0.05],
+ ['warp','feed','二重歪み',0,1.5,0.01],
+ ['warp','band','縞の細かさ',0.5,8,0.1],
+ ['warp','layers','内部の層数',1,4,1],
+ ['warp','depth','層の間隔',0,0.5,0.01],
+ ['paint','moya','モヤの混ぜ',0,0.8,0.01],
+ ['rain','bias','寄せる強さ',0,0.95,0.01],
+ ['rain','bpos','寄せる色',0,1,0.005],
+];
+
+const $=id=>document.getElementById(id);
+function seg(el,key,opts){
+ el.innerHTML=opts.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${P[key]===v}">${t}</button>`).join('');
+ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;P[key]=b.dataset.v;
+  for(const x of el.children)x.setAttribute('aria-pressed',x===b);apply();});
+}
+seg($('shape'),'shape',[['knot','トーラスノット'],['sphere','球'],['torus','トーラス'],['box','箱']]);
+seg($('mode'),'mode',[['majora','マジョーラ'],['rainbow','虹色'],['moya','モヤのみ']]);
+for(const g of ['warp','paint','rain'])$(g+'Rows').innerHTML=RANGES.filter(r=>r[0]===g).map(([,k,t,a,b,s])=>
+ `<div class="row"><label for="r_${k}">${t}</label><input type="range" id="r_${k}" min="${a}" max="${b}" step="${s}" value="${P[k]}"><output id="o_${k}"></output></div>`).join('');
+for(const [,k] of RANGES)$('r_'+k).addEventListener('input',e=>{P[k]=+e.target.value;apply();});
+$('colors').innerHTML=['c0','c1','c2'].map((k,i)=>`<label>${['正面','中間','縁'][i]}<input type="color" id="i_${k}" value="${P[k]}"></label>`).join('');
+for(const k of ['c0','c1','c2'])$('i_'+k).addEventListener('input',e=>{P[k]=e.target.value;apply();});
+$('presets').innerHTML=Object.keys(PRE).map(n=>`<button type="button" data-n="${n}">${n}</button>`).join('');
+function sync(){for(const k of ['c0','c1','c2'])$('i_'+k).value=P[k];for(const [,k] of RANGES)$('r_'+k).value=P[k];
+ for(const x of $('mode').children)x.setAttribute('aria-pressed',x.dataset.v===P.mode);}
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;Object.assign(P,PRE[b.dataset.n]);sync();apply();});
+
+function hex3(h){const n=parseInt(h.slice(1),16);return[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255];}
+const f=(x,d=2)=>(+x).toFixed(d);
+const fv=h=>{const c=hex3(h);return`float3(${c.map(v=>f(v)).join(', ')})`;};
+
+const PY=`import unreal
+
+ASSET_PATH = "/Game/Materials"
+ASSET_NAME = "M_LiquidMajora"
+
+CODE = r"""
+@@CODE@@
+"""
+
+EAL = unreal.EditorAssetLibrary
+MEL = unreal.MaterialEditingLibrary
+full = ASSET_PATH + "/" + ASSET_NAME
+if EAL.does_asset_exist(full):
+    EAL.delete_asset(full)
+mat = unreal.AssetToolsHelpers.get_asset_tools().create_asset(
+    ASSET_NAME, ASSET_PATH, unreal.Material, unreal.MaterialFactoryNew())
+mat.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
+
+def node(cls, x, y):
+    return MEL.create_material_expression(mat, cls, x, y)
+
+def link(a, b, pin=""):
+    MEL.connect_material_expressions(a, "", b, pin)
+
+# Pos : LocalPosition (UE5) / WorldPosition -> Local (UE4)
+if hasattr(unreal, "MaterialExpressionLocalPosition"):
+    pos = node(unreal.MaterialExpressionLocalPosition, -900, -200)
+else:
+    wp = node(unreal.MaterialExpressionWorldPosition, -1150, -200)
+    pos = node(unreal.MaterialExpressionTransformPosition, -900, -200)
+    pos.set_editor_property("transform_source_type", unreal.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_WORLD)
+    pos.set_editor_property("transform_type", unreal.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_LOCAL)
+    link(wp, pos)
+
+# Vl : CameraVector -> World to Local -> Normalize
+cam = node(unreal.MaterialExpressionCameraVectorWS, -1150, 0)
+tv = node(unreal.MaterialExpressionTransform, -900, 0)
+tv.set_editor_property("transform_source_type", unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_WORLD)
+tv.set_editor_property("transform_type", unreal.MaterialVectorCoordTransform.TRANSFORM_LOCAL)
+link(cam, tv)
+nv = node(unreal.MaterialExpressionNormalize, -700, 0)
+link(tv, nv)
+
+# t : Fresnel (Exponent 1, BaseReflectFraction 0)
+fr = node(unreal.MaterialExpressionFresnel, -900, 200)
+fr.set_editor_property("exponent", 1.0)
+fr.set_editor_property("base_reflect_fraction", 0.0)
+
+tm = node(unreal.MaterialExpressionTime, -900, 380)
+
+# Custom
+cu = node(unreal.MaterialExpressionCustom, -400, 0)
+cu.set_editor_property("description", "LiquidMajora")
+cu.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT4)
+cu.set_editor_property("code", CODE)
+ins = []
+for n in ["Pos", "Vl", "t", "Time"]:
+    ci = unreal.CustomInput()
+    ci.set_editor_property("input_name", n)
+    ins.append(ci)
+cu.set_editor_property("inputs", ins)
+link(pos, cu, "Pos")
+link(nv, cu, "Vl")
+link(fr, cu, "t")
+link(tm, cu, "Time")
+
+# RGB -> Emissive
+mk = node(unreal.MaterialExpressionComponentMask, -150, 0)
+mk.set_editor_property("r", True)
+mk.set_editor_property("g", True)
+mk.set_editor_property("b", True)
+mk.set_editor_property("a", False)
+link(cu, mk)
+MEL.connect_material_property(mk, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+
+MEL.recompile_material(mat)
+EAL.save_asset(full)
+unreal.log("Created " + full)
+`;
+function writeCode(){
+ const L=[],W=[];let w=1,sum=0;for(let i=0;i<P.layers;i++){W.push(w);sum+=w;w*=0.75;}
+ const sc=f(P.scale/100,4),A=f(P.amount);
+ let sins=0;
+ L.push(`// 入力: Pos(Float3), Vl(Float3), t(Scalar), Time(Scalar)  Output: Float4`);
+ L.push(`float T = Time * ${f(P.speed)};`);
+ if(P.mode==='majora'){L.push(`float3 c0 = ${fv(P.c0)}; // 正面`,`float3 c1 = ${fv(P.c1)}; // 中間`,`float3 c2 = ${fv(P.c2)}; // 縁`);}
+ L.push(`float3 acc = 0;`);
+ const st=['q += A * sin(q.yzx * 1.7 + T * 0.25);','q += A * sin(q.zxy * 2.3 - T * 0.2 + 1.3);','q += A * sin(q.yzx * 3.1 + T * 0.15 + 2.7);'];
+ L.push(`float A = ${A};`,`float3 p, q;`,`float m, m0, tt;`);
+ for(let i=0;i<P.layers;i++){
+  L.push('',`// ---- 層${i}${i?'（奥）':'（表面）'}`);
+  L.push(i?`p = (Pos - Vl * ${f(P.depth*100*i,1)}) * ${sc};`:`p = Pos * ${sc};`);
+  L.push('q = p;');L.push(...st.slice(0,P.steps));sins+=P.steps*3;
+  if(P.swirl>0){L.push(`{ float a = ${f(P.swirl)} * sin(q.z * 0.7 + T * 0.3); float s = sin(a), c = cos(a);`,`  q.xy = float2(c * q.x - s * q.y, s * q.x + c * q.y); }`);sins+=3;}
+  if(P.feed>0){L.push(`q += ${f(P.feed)} * sin(q.zxy * 1.9 + q.yzx * 0.7 + T * 0.1 + 4.0);`);sins+=3;}
+  L.push(`m = 0.5 + 0.5 * sin(${f(P.band)} * (q.x + q.y + q.z) + sin(q.y * 2.0));`);sins+=2;
+  if(i===0)L.push('m0 = m;');
+  const wt=f(W[i]/sum,3);
+  if(P.mode==='majora')L.push(`tt = saturate(t + (m - 0.5) * ${f(P.moya)});`,`acc += lerp(lerp(c0, c1, saturate(tt * 2.0)), c2, saturate(tt * 2.0 - 1.0)) * ${wt};`);
+  else if(P.mode==='rainbow'){L.push(`tt = t + (m - 0.5) * ${f(P.moya*2)};`);
+   if(P.bias>0){L.push(`tt -= ${f(P.bias)} * sin(6.28318 * (tt - ${f(P.bpos,3)})) / 6.28318;`);sins++;}
+   L.push(`acc += (0.5 + 0.5 * cos(6.28318 * (tt + float3(0.0, 0.33, 0.67)))) * ${wt};`);sins+=3;}
+  else L.push(`acc += m * ${wt};`);
+ }
+ L.push('',`return float4(acc, m0);`);
+ $('hlsl1').textContent=L.join('\n');
+ const code=L.map(x=>x.replace(/\s*\/\/.*$/,'')).filter(x=>x.trim()).join('\n');
+ $('py1').textContent=PY.replace('@@CODE@@',code);
+ $('cost').textContent=`sin/cos：1ピクセルあたり約${sins}回（${P.layers}層）。ゲームで重い場合は、層数と二重歪みから減らしてください。`;
+}
+function copy(btn,src,msg){$(btn).addEventListener('click',async()=>{try{await navigator.clipboard.writeText($(src).textContent);$(msg).textContent='コピーしました';}catch(e){$(msg).textContent='コピーできませんでした。選択してコピーしてください';}setTimeout(()=>$(msg).textContent='',2500);});}
+copy('copy1','hlsl1','msg1');copy('copy3','py1','msg3');
+
+// ---------- three ----------
+const view=$('view');
+let renderer,scene,cam,mesh,mat;
+const VS=`
+varying vec3 vLocal;varying vec3 vWN;varying vec3 vWP;
+void main(){vLocal=position;vWN=normalize(mat3(modelMatrix)*normal);
+vec4 wp=modelMatrix*vec4(position,1.0);vWP=wp.xyz;gl_Position=projectionMatrix*viewMatrix*wp;}`;
+const FS=`
+precision highp float;
+varying vec3 vLocal;varying vec3 vWN;varying vec3 vWP;
+uniform float uTime,uScale,uAmount,uMoya,uBias,uBpos,uSwirl,uFeed,uBand,uDepth;
+uniform int uSteps,uMode,uLayers;uniform vec3 uC0,uC1,uC2;uniform mat3 uInv3;
+float field(vec3 p,float T,out vec3 q){
+ q=p;
+ q+=uAmount*sin(q.yzx*1.7+T*0.25);
+ if(uSteps>1)q+=uAmount*sin(q.zxy*2.3-T*0.2+1.3);
+ if(uSteps>2)q+=uAmount*sin(q.yzx*3.1+T*0.15+2.7);
+ float a=uSwirl*sin(q.z*0.7+T*0.3);float s=sin(a),c=cos(a);
+ q.xy=vec2(c*q.x-s*q.y,s*q.x+c*q.y);
+ q+=uFeed*sin(q.zxy*1.9+q.yzx*0.7+T*0.1+4.0);
+ return 0.5+0.5*sin(uBand*(q.x+q.y+q.z)+sin(q.y*2.0));}
+vec3 pal(float t,float m){
+ if(uMode==0){float tt=clamp(t+(m-0.5)*uMoya,0.0,1.0);vec3 b=mix(uC0,uC1,clamp(tt*2.0,0.0,1.0));return mix(b,uC2,clamp(tt*2.0-1.0,0.0,1.0));}
+ if(uMode==1){float tt=t+(m-0.5)*uMoya*2.0;tt-=uBias*sin(6.28318*(tt-uBpos))/6.28318;return 0.5+0.5*cos(6.28318*(tt+vec3(0.0,0.33,0.67)));}
+ return vec3(m);}
+void main(){
+ float T=uTime;
+ vec3 p0=vLocal*uScale;vec3 q0;
+ float m0=field(p0,T,q0);
+ vec3 N=normalize(vWN);
+ vec3 V=normalize(cameraPosition-vWP);
+ float t=1.0-clamp(dot(N,V),0.0,1.0);
+ vec3 Vl=normalize(uInv3*V);
+ vec3 acc=pal(t,m0);float w=1.0,ws=1.0;
+ for(int i=1;i<4;i++){
+  if(i>=uLayers)break;
+  w*=0.75;vec3 qq;
+  float m=field((vLocal-Vl*uDepth*float(i))*uScale,T,qq);
+  acc+=pal(t,m)*w;ws+=w;}
+ vec3 col=acc/ws;
+ gl_FragColor=vec4(pow(clamp(col,0.0,1.0),vec3(1.0/2.2)),1.0);}`;
+
+const geos={};
+function geo(k){if(geos[k])return geos[k];
+ const g=k==='sphere'?new THREE.SphereGeometry(1.1,128,96):k==='torus'?new THREE.TorusGeometry(0.9,0.38,96,192):
+  k==='box'?new THREE.BoxGeometry(1.5,1.5,1.5,1,1,1):new THREE.TorusKnotGeometry(0.75,0.27,320,48);
+ return geos[k]=g;}
+
+let rotX=0.3,rotY=0,vy=0.25,drag=null;
+try{
+ renderer=new THREE.WebGLRenderer({antialias:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+ view.prepend(renderer.domElement);
+ scene=new THREE.Scene();
+ cam=new THREE.PerspectiveCamera(35,1,0.1,50);cam.position.set(0,0,5);
+ mat=new THREE.ShaderMaterial({vertexShader:VS,fragmentShader:FS,uniforms:{
+  uTime:{value:0},uScale:{value:1},uAmount:{value:0},uMoya:{value:0},uBias:{value:0},uBpos:{value:0},
+  uSteps:{value:2},uMode:{value:0},uLayers:{value:1},uSwirl:{value:0},uFeed:{value:0},uBand:{value:1},uDepth:{value:0},uInv3:{value:new THREE.Matrix3()},uC0:{value:new THREE.Color()},uC1:{value:new THREE.Color()},uC2:{value:new THREE.Color()}}});
+ mesh=new THREE.Mesh(geo(P.shape),mat);scene.add(mesh);
+ const ro=new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();});
+ ro.observe(view);
+}catch(e){$('err').style.display='grid';$('err').textContent='WebGLを起動できませんでした。下のコードはそのまま使えます。';}
+
+view.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};view.setPointerCapture(e.pointerId);view.style.cursor='grabbing';});
+view.addEventListener('pointermove',e=>{if(!drag)return;rotY+=(e.clientX-drag.x)*0.01;rotX+=(e.clientY-drag.y)*0.01;rotX=Math.max(-1.4,Math.min(1.4,rotX));drag={x:e.clientX,y:e.clientY};});
+const up=()=>{drag=null;view.style.cursor='grab';};
+view.addEventListener('pointerup',up);view.addEventListener('pointercancel',up);
+
+function apply(){
+ for(const [,k,,,,s] of RANGES)$('o_'+k).textContent=s>=1?P[k]:f(P[k]);
+ if(mat){const u=mat.uniforms;
+  u.uScale.value=P.scale;u.uAmount.value=P.amount;u.uMoya.value=P.moya;
+  u.uBias.value=P.bias;u.uBpos.value=P.bpos;u.uSteps.value=P.steps;u.uLayers.value=P.layers;u.uSwirl.value=P.swirl;u.uFeed.value=P.feed;u.uBand.value=P.band;u.uDepth.value=P.depth;u.uMode.value={majora:0,rainbow:1,moya:2}[P.mode];
+  u.uC0.value.setRGB(...hex3(P.c0));u.uC1.value.setRGB(...hex3(P.c1));u.uC2.value.setRGB(...hex3(P.c2));
+  if(mesh.geometry!==geo(P.shape))mesh.geometry=geo(P.shape);}
+ writeCode();
+ const g=[];for(let i=0;i<=32;i++){let t=i/32;t-=P.bias*Math.sin(6.28318*(t-P.bpos))/6.28318;
+  const c=[0,.33,.67].map(d=>Math.round(255*(0.5+0.5*Math.cos(6.28318*(t+d)))));g.push(`rgb(${c})`);}
+ $('strip').style.background=`linear-gradient(90deg,${g.join(',')})`;
+}
+apply();
+
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let last=performance.now(),time=0;
+function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
+ if(mat){time+=dt*P.speed;mat.uniforms.uTime.value=time;
+  if(!drag&&!still)rotY+=dt*vy;
+  mesh.rotation.set(rotX,rotY,0);mesh.updateMatrixWorld();
+  mat.uniforms.uInv3.value.setFromMatrix4(mesh.matrixWorld).transpose();
+  renderer.render(scene,cam);}
+ requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
