@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIモデリング検証ログ 2026-12-17：Sculta 0.4.7 | column_app</title>
+<link rel="stylesheet" href="hub.css">
+<style>
+#hub{max-width:780px}
+.article{background:#fff;border:1px solid #ececec;border-radius:16px;padding:clamp(18px,5vw,40px);line-height:1.85}
+.article h1{font-size:clamp(22px,5vw,28px);line-height:1.4}
+.article h2{font-size:20px;margin-top:32px;color:#5b4bc4}
+.article h3{font-size:16px}
+.article pre{padding:14px;background:#f5f5f8;border-radius:8px;overflow-x:auto}
+.article a{color:#5242b2;text-decoration:underline}
+.meta{color:#555;font-size:14px}
+</style>
+</head>
+<body>
+<div id="hub">
+<a class="back-link" href="categories/ai-modeling-lab/">← AIモデリング検証ログに戻る</a>
+<main class="article">
+<h1>ScultaをCPUだけで試す：コードから閉じたメッシュを作れるか</h1>
+<p class="meta">掲載：<time datetime="2026-12-17">2026-12-17</time>（日本時間）</p>
+<p>今回は、コードで形状を組むScultaをクラウドで実行しました。画像から高密度メッシュを作るTripo H3.5の新発表は、実行検証と分けて紹介します。</p>
+<h2>実行検証：Sculta 0.4.7のリスト一括結合</h2>
+<p>12月14日公開の0.4.7では、繰り返しで作った形状のリストを演算に渡す構文がnpm版に入りました。Scultaは画像生成モデルではなく、AIエージェントなどが書いた短い形状記述を実行するモデリングエンジンです。</p>
+<h3>入力と環境</h3>
+<p>Linux x86_64、Node.js 24.24.0、npm配布のSculta 0.4.7（WebAssembly版）。GPUは使わず、0.2 m角の箱をX方向に0.12 mずつずらして3個作り、厳密モードで結合しました。</p>
+<pre><code>part = union([box(0.2, 0.2, 0.2, at=(k*0.12,0,0)) for k in range(3)])</code></pre>
+<h3>観測した結果</h3>
+<ul>
+<li>連結成分は1個。Scultaの検査では閉じたメッシュで、開境界・非多様体エッジはともに0。</li>
+<li>外形は0.44 × 0.20 × 0.20 m。体積は0.0176 m³で、この入力から求めた値と一致。</li>
+<li>GLBと256 × 256のPNGを出力。GLBを別途読み取り、36三角形と想定どおりの座標範囲を確認。</li>
+</ul>
+<p>寸法や繰り返し間隔をコードで変えたい工業パーツの下形に使えそうです。確認したのは箱の結合と出力まで。複雑な曲面や接触ぎりぎりの演算、UV、Blenderへの読み込み、MCP経由の操作は試していません。</p>
+<p>出典：<a href="https://github.com/wrong-nebula/sculta/releases/tag/v0.4.7">Sculta 0.4.7 リリース</a>、<a href="https://www.npmjs.com/package/sculta-3d/v/0.4.7">npm配布パッケージ</a></p>
+<h2>ニュース・未検証：Tripo H3.5とP2.0</h2>
+<p>12月16日、Tripoは画像やテキストから最大500万の三角面を生成するH3.5と、Studio内のP2.0リトポロジーを発表しました。高密度の原型を作ってから、編集しやすい四角面主体のメッシュに作り直す流れです。ゲーム用途なら、見た目だけでなく、関節まわりの辺の流れとUVの継ぎ目を別々に確認したいところです。</p>
+<p>Studioのサービスで、公式案内ではH3.5の無料生成は可能ですが無料エクスポートは不可。今回はクラウド上で生成から書き出しまでを試していないため、形状の忠実度やリトポロジーの品質は未検証です。</p>
+<p>出典：<a href="https://www.tripo3d.ai/ja/blog/tripo-h3-5">Tripo公式発表</a></p>
+</main>
+</div>
+</body>
+</html>
