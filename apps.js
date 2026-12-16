@@ -4,6 +4,14 @@
 // categories.js so the item shows up on the right category page.
 const APPS = [
   {
+    name: "AIモデリング検証ログ 2026-12-17：Sculta 0.4.7",
+    description: "Sculta 0.4.7をCPUで実行し、箱3個を閉じたメッシュに結合してGLBとPNGを出力。Tripo H3.5の発表も未検証として紹介します。",
+    path: "ai-modeling-lab-2026-12-17.html",
+    date: "2026-12-17",
+    icon: "🔬",
+    category: "ai-modeling-lab",
+  },
+  {
     name: "UEマテリアル：液体が混ざるマジョーラ／虹色シェーダー",
     description: "位置をsinで歪め、渦・二重歪み・奥の層の重ね合わせで、液体が中で混ざるように見せるUnlitマテリアル。マジョーラカラーと虹色（ピンク多めなど色の偏りも調整可）をブラウザでプレビューし、値入りのCustomノード用HLSLと、ノード一式を作るUE Pythonスクリプトを書き出せます。",
     path: "apps/ue-liquid-majora/",
