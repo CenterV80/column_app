@@ -90,7 +90,7 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:12px;padd
 <pre><code id="hlsl1"></code></pre>
 <h2 style="margin-top:24px">UE Python で一発生成</h2>
 <p>マテリアル作成から、LocalPosition・CameraVector→TransformVector→Normalize・Fresnel・Time・Customノード・ComponentMask の配置と接続、Unlit 設定、保存までを一度に行います。Python Editor Script Plugin を有効にしてください。</p>
-<p>使い方：下をコピーして make_liquid_majora.py として保存し、Output Log の Cmd 欄で <code>py "C:/path/make_liquid_majora.py"</code> を実行します。同名のアセットがあれば作り直します。</p>
+<p>使い方：下をコピーして make_liquid_majora.py として保存し、Output Log の Cmd 欄で <code>py "C:/path/make_liquid_majora.py"</code> を実行します。同名のアセットがある場合は、削除・上書きせずに停止します。新しく作る場合は、スクリプト冒頭の <code>ASSET_NAME</code> を未使用の名前に変えてください。</p>
 <div class="bar"><button id="copy3">Pythonをコピー</button><span id="msg3"></span></div>
 <pre><code id="py1"></code></pre>
 
@@ -162,7 +162,7 @@ EAL = unreal.EditorAssetLibrary
 MEL = unreal.MaterialEditingLibrary
 full = ASSET_PATH + "/" + ASSET_NAME
 if EAL.does_asset_exist(full):
-    EAL.delete_asset(full)
+    raise RuntimeError(f"Material already exists: {full}. Choose an unused ASSET_NAME and run again.")
 mat = unreal.AssetToolsHelpers.get_asset_tools().create_asset(
     ASSET_NAME, ASSET_PATH, unreal.Material, unreal.MaterialFactoryNew())
 mat.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
