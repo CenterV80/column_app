@@ -4,6 +4,14 @@
 // categories.js so the item shows up on the right category page.
 const APPS = [
   {
+    name: "AIモデリング検証ログ 2026-12-18：FLiTo",
+    description: "画像1枚から1ステップで3Dを作るAppleのFLiTo（重みは非商用の研究用途限定）を調べ、AI生成メッシュを四角ポリに作り直すanvilをCPUで実際に回した記録です。",
+    path: "ai-modeling-lab-2026-12-18.html",
+    date: "2026-12-18",
+    icon: "🔬",
+    category: "ai-modeling-lab",
+  },
+  {
     name: "AIモデリング検証ログ 2026-12-17：Sculta 0.4.7",
     description: "Sculta 0.4.7をCPUで実行し、箱3個を閉じたメッシュに結合してGLBとPNGを出力。Tripo H3.5の発表も未検証として紹介します。",
     path: "ai-modeling-lab-2026-12-17.html",
