@@ -4,6 +4,14 @@
 // categories.js so the item shows up on the right category page.
 const APPS = [
   {
+    name: "機械の図鑑",
+    description: "AIがBlenderのスクリプト（bpy）で組み立てた機械を、題材ごとに収めた図鑑。F1シャシー、ジェットエンジン、機械式腕時計、歩行ロボットなど14題材を、展示の絵・線画と輪切り・仕組み・寸法で紹介します。",
+    path: "apps/machine-zukan/",
+    date: "2026-12-19",
+    icon: "⚙️",
+    category: "3d-ai",
+  },
+  {
     name: "AIモデリング検証ログ 2026-12-18：FLiTo",
     description: "画像1枚から1ステップで3Dを作るAppleのFLiTo（重みは非商用の研究用途限定）を調べ、AI生成メッシュを四角ポリに作り直すanvilをCPUで実際に回した記録です。",
     path: "ai-modeling-lab-2026-12-18.html",
