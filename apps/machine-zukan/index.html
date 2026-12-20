@@ -1,0 +1,356 @@
+<!doctype html><html><head><meta charset=utf8><title>機械の図鑑</title><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=IBM+Plex+Mono:wght@400;500&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+/* 作り：ショールームの展示の札。目次は題材の札を並べ、題材のページは写真を大きく、寸法と仕組みを札のように添える。
+   題材の中身は 題材/theme.json、目次は themes.json（題材を足すときはフォルダと目次の 1 行を足す） */
+:root {
+  --ground: #f2f2ef;       /* 展示室の地 */
+  --plate: #e6e6e1;        /* 札・表の地 */
+  --paper: #ffffff;        /* 図鑑の線画の紙 */
+  --rule: #d2d2ca;         /* 細い罫 */
+  --ink: #1d1e1b;          /* 文字 */
+  --muted: #6a6b63;        /* 添え書き */
+  --sand: #7d7655;         /* 殻の砂色を文字が読める濃さに */
+  --teal: #2c8a81;         /* 目印 */
+  --display: "Dela Gothic One", "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  --body: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Consolas", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --ground: #151614; --plate: #1d1e1b; --paper: #f4f4f1; --rule: #33342e; --ink: #e7e6dd; --muted: #9b9a8d; --sand: #cfcbab; --teal: #5fb8ad; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --ground: #151614; --plate: #1d1e1b; --paper: #f4f4f1; --rule: #33342e; --ink: #e7e6dd; --muted: #9b9a8d; --sand: #cfcbab; --teal: #5fb8ad; color-scheme: dark; }
+body { background: var(--ground); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.85; overflow-x: clip; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+a { color: inherit; }
+a:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+header.top { padding-block: 36px 8px; display: grid; gap: 10px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .14em; color: var(--muted); text-transform: uppercase; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.eyebrow b { color: var(--teal); font-weight: 500; }
+.back { font-size: 13px; color: var(--muted); text-decoration: none; display: inline-flex; gap: 6px; align-items: center; width: fit-content; }
+.back:hover { color: var(--ink); }
+h1 { font-family: var(--display); font-weight: 400; font-size: clamp(32px, 6.4vw, 64px); line-height: 1.15; margin: 0; letter-spacing: .02em; text-wrap: balance; }
+.lede { max-width: 44em; margin: 0; font-size: 16.5px; }
+.links { margin: 0; font-size: 13px; display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.links a { color: var(--teal); text-decoration: none; }
+.links a:hover { text-decoration: underline; }
+figure { margin: 0; min-width: 0; }
+figure img { display: block; width: 100%; height: auto; border-radius: 2px; }
+.plate img { background: var(--paper); border: 1px solid var(--rule); }
+/* 縦長・横長の混ざる並びは、同じ形の枠に収める（行がそろう）。枠の形は並びの絵の比の真ん中の値 */
+.box { display: flex; align-items: center; justify-content: center; background: var(--plate); border-radius: 2px; overflow: hidden; }
+.box img { width: 100%; height: 100%; object-fit: contain; border-radius: 0; }
+.plate .box { background: var(--paper); border: 1px solid var(--rule); }
+.plate .box img { border: 0; }
+/* 押すと大きく開く */
+img.zoomable { cursor: zoom-in; }
+img.zoomable:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+dialog.zoom { border: 0; padding: 0; background: transparent; max-width: 100vw; max-height: 100vh; overflow: visible; color: #e7e6dd; }
+dialog.zoom::backdrop { background: rgba(12, 12, 10, .86); }
+dialog.zoom figure { display: grid; justify-items: center; gap: 4px; }
+dialog.zoom img { background: var(--paper); cursor: zoom-out; }
+dialog.zoom figcaption { color: #d9d8cf; font-size: 14px; max-width: min(60em, 92vw); text-align: left; }
+dialog.zoom figcaption .no { color: #cfcbab; }
+dialog.zoom .close { position: fixed; top: 12px; right: max(16px, env(safe-area-inset-right, 0px)); width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .16); color: #fff; font-size: 22px; line-height: 1; cursor: pointer; }
+dialog.zoom .close:focus-visible { outline: 2px solid #5fb8ad; outline-offset: 2px; }
+.hero { margin-top: 14px; }
+figcaption { font-size: 14px; color: color-mix(in srgb, var(--ink) 72%, var(--ground)); line-height: 1.75; padding-top: 8px; max-width: 60em; }
+figcaption .no { font-family: var(--mono); color: var(--sand); margin-right: .6em; }
+.plate figcaption .no { font-family: var(--body); font-weight: 700; color: var(--ink); }
+.specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 172px), 1fr)); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); margin: 28px 0 0; }
+.specs div { padding: 14px 14px 12px; border-left: 1px solid var(--rule); display: grid; gap: 2px; }
+.specs div:first-child { border-left: 0; padding-left: 0; }
+.specs dt { font-size: 12px; color: var(--muted); letter-spacing: .06em; }
+.specs dd { margin: 0; font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--sand); font-size: 22px; line-height: 1.2; }
+.specs dd small { font-size: 12px; color: var(--muted); margin-left: 4px; }
+.note { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
+section { padding-block: 44px 8px; scroll-margin-top: 52px; }
+/* 節の目次（上に止まる）。押すとその節へ。いま読んでいる節に線 */
+nav.toc { position: sticky; top: 0; z-index: 5; margin-top: 24px; display: flex; align-items: center; overflow-x: auto; scrollbar-width: none; white-space: nowrap; background: var(--ground); border-bottom: 1px solid var(--rule); box-shadow: 0 0 0 100vmax var(--ground); clip-path: inset(0 -100vmax); }
+nav.toc::-webkit-scrollbar { display: none; }
+nav.toc a, nav.toc button { font: inherit; font-size: 14px; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted); padding: 11px 12px 9px; cursor: pointer; text-decoration: none; flex: none; }
+nav.toc a { padding-left: 0; padding-right: 16px; }
+nav.toc a:hover, nav.toc button:hover { color: var(--ink); }
+nav.toc button[aria-current="true"] { color: var(--ink); border-bottom-color: var(--teal); }
+nav.toc button:focus-visible, nav.toc a:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
+h2 { font-weight: 700; font-size: 22px; margin: 0 0 6px; letter-spacing: .04em; display: flex; align-items: baseline; gap: 12px; text-wrap: balance; }
+h2 .tag { font-family: var(--mono); font-weight: 400; font-size: 12px; color: var(--teal); letter-spacing: .12em; }
+.intro { max-width: 46em; margin: 0 0 18px; }
+.grid { display: grid; gap: 28px 24px; align-items: start; }
+.grid.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid.plates { grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* 線画は 2 列まで（3 列では引き出し線の名前が読めなかった） */
+.grid .s2 { grid-column: span 2; }
+.feature { display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px; align-items: start; }
+.card { background: var(--plate); padding: 18px 20px; border-radius: 2px; }
+.card h3 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
+.card dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; }
+.card dt { color: var(--muted); font-size: 13px; }
+.card dd { margin: 0; font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--sand); }
+.card p { margin: 12px 0 0; font-size: 13.5px; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 40px; }
+.cols > * { min-width: 0; }
+.tablebox { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--rule); }
+th { font-weight: 500; color: var(--muted); font-size: 12px; letter-spacing: .06em; }
+td:first-child { font-weight: 500; }
+td:last-child { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--sand); white-space: nowrap; text-align: right; padding-right: 0; }
+ol.steps { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: 2.6em 1fr; gap: 0 10px; padding: 11px 0; border-bottom: 1px solid var(--rule); }
+ol.steps li::before { content: counter(s, decimal-leading-zero); font-family: var(--mono); color: var(--teal); font-size: 13px; padding-top: 2px; }
+ol.steps li span { min-width: 0; }
+ul.checks, ul.left { list-style: none; margin: 0; padding: 0; }
+ul.checks li, ul.left li { padding: 9px 0 9px 22px; border-bottom: 1px solid var(--rule); position: relative; }
+ul.checks li::before { content: ""; position: absolute; left: 2px; top: 17px; width: 9px; height: 5px; border-left: 2px solid var(--teal); border-bottom: 2px solid var(--teal); transform: rotate(-45deg); }
+ul.left li::before { content: ""; position: absolute; left: 3px; top: 18px; width: 8px; height: 2px; background: var(--muted); }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--sand); }
+/* 目次 */
+.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 28px 24px; margin-top: 28px; }
+.entry { display: grid; gap: 10px; text-decoration: none; color: inherit; }
+.entry img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 2px; transition: transform .25s ease; }
+.entry .thumb { overflow: hidden; border-radius: 2px; }
+.entry:hover img { transform: scale(1.02); }
+.entry .meta { font-family: var(--mono); font-size: 12px; color: var(--muted); letter-spacing: .1em; display: flex; gap: 14px; flex-wrap: wrap; }
+.entry .meta b { color: var(--teal); font-weight: 500; }
+.entry h3 { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.4; }
+.entry p { margin: 0; font-size: 14px; color: var(--muted); }
+.count { font-family: var(--mono); font-size: 12px; color: var(--muted); letter-spacing: .1em; margin-top: 18px; }
+.status { padding-block: 60px; color: var(--muted); }
+footer { padding-block: 32px 40px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--rule); margin-top: 48px; display: flex; flex-wrap: wrap; gap: 6px 22px; }
+@media (max-width: 760px) {
+  .grid.c2, .grid.c3, .grid.plates, .cols, .feature { grid-template-columns: 1fr; }
+  .grid .s2 { grid-column: auto; }
+  .specs div { border-left: 0; padding-left: 0; border-top: 1px solid var(--rule); }
+  .specs div:first-child { border-top: 0; }
+  body { font-size: 15.5px; }
+}
+@media (max-width: 1000px) and (min-width: 761px) { .grid.c3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .entry img { transition: none; } }
+.howto { border-top: 1px solid var(--rule); margin-top: 48px; padding-top: 28px; }
+.howto h2 { font-family: var(--display); font-weight: 400; font-size: 26px; margin: 0 0 8px; }
+.howto p { color: var(--muted); max-width: 68ch; margin: 0 0 18px; }
+.howto figure { margin: 0; background: var(--plate); border-radius: 6px; padding: clamp(10px, 2vw, 22px); }
+.howto svg { display: block; width: 100%; height: auto; color: var(--ink); }
+.howto .hw-acc { stroke: var(--teal); }
+.howto .hw-hub { fill: var(--teal); }
+.howto .hw-hubt { fill: var(--ground); }
+</style>
+
+<div class="wrap" id="app">
+  <header class="top">
+    <div class="eyebrow"><span><b>図鑑</b></span><span>Blender で組み立てた機械</span></div>
+    <h1>機械の図鑑</h1>
+    <p class="lede">題材を開いています…</p>
+  </header>
+</div>
+<dialog class="zoom" id="zoom" aria-label="絵を大きく見る">
+  <figure><img id="zoom-img" alt=""><figcaption id="zoom-cap"></figcaption></figure>
+  <button class="close" id="zoom-close" type="button" aria-label="閉じる">×</button>
+</dialog>
+
+<script>
+(() => {
+  const app = document.getElementById('app');
+  const cache = {};
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  // `…` で囲んだところを数の書体にする（中身は文字として入れる）
+  const rich = (text) => {
+    const f = document.createDocumentFragment();
+    String(text).split('`').forEach((part, i) => { if (!part) return; if (i % 2) f.append(el('span', 'mono', part)); else f.append(part); });
+    return f;
+  };
+  const safeSrc = (dir, src) => /^[\w./-]+$/.test(src) && !src.includes('..') ? `${dir}/${src}` : '';
+  async function getJSON(url) {
+    if (!cache[url]) cache[url] = fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    return cache[url];
+  }
+  // 絵を押すと大きく開く（小さな線画は 2 倍まで広げる。画面に収まる大きさまで）
+  const zoom = document.getElementById('zoom');
+  const zoomImg = document.getElementById('zoom-img');
+  const zoomCap = document.getElementById('zoom-cap');
+  function openZoom(src, w, h, alt, capNodes) {
+    if (!zoom.showModal) return;
+    const s = Math.min(2, innerWidth * 0.94 / w, (innerHeight - 140) / h);
+    zoomImg.src = src; zoomImg.alt = alt; zoomImg.style.width = Math.round(w * s) + "px"; zoomImg.style.height = Math.round(h * s) + "px";
+    zoomCap.replaceChildren(...capNodes);
+    zoomCap.style.width = Math.round(Math.max(w * s, Math.min(560, innerWidth * 0.92))) + 'px';   // 縦長の絵でも説明が細くならないように
+    zoom.showModal();
+  }
+  zoom.addEventListener('click', () => zoom.close());           // どこを押しても閉じる（Esc でも閉じる）
+  zoom.addEventListener('close', () => { zoomImg.removeAttribute('src'); });
+
+  // box：枠の形（幅 / 高さ）。並びの絵の形がそろわないときだけ渡す
+  function figure(dir, f, plate, box) {
+    const fg = el('figure', (f.span > 1 ? 's2' : '') + (plate ? ' plate' : ''));
+    const img = el('img', 'zoomable');
+    img.src = safeSrc(dir, f.src); img.alt = f.alt || ''; img.width = f.w; img.height = f.h; img.loading = 'lazy'; img.decoding = 'async';
+    img.tabIndex = 0; img.setAttribute('role', 'button'); img.setAttribute('aria-label', `大きく見る：${f.alt || f.no || '絵'}`);
+    const cap = el('figcaption');
+    if (f.no) cap.append(el('span', 'no', f.no));
+    cap.append(rich(f.cap || ''));
+    const open = () => openZoom(img.src, f.w, f.h, img.alt, [...cap.cloneNode(true).childNodes]);
+    img.addEventListener('click', open);
+    img.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+    if (box && !(f.span > 1)) {
+      const b = el('div', 'box'); b.style.aspectRatio = String(box); b.append(img); fg.append(b, cap);
+    } else fg.append(img, cap);
+    return fg;
+  }
+  // 並びの絵の形（幅 / 高さ）が 1 割より大きくばらつけば、真ん中の値の枠にそろえる
+  function boxOf(items) {
+    const r = items.filter(f => !(f.span > 1) && f.w && f.h).map(f => f.w / f.h).sort((a, b) => a - b);
+    if (r.length < 2 || r[r.length - 1] / r[0] < 1.1) return null;
+    return Math.min(1.8, Math.max(1.1, r[Math.floor((r.length - 1) / 2)]));
+  }
+  let spy = null;   // いま読んでいる節を見張る（題材を替えたら外す）
+  function head2(s) { const h = el('h2', null, s.title); if (s.tag) h.append(el('span', 'tag', s.tag)); return h; }
+  function footer(parts) { const ft = el('footer'); parts.forEach(p => ft.append(el('span', null, p))); return ft; }
+  const HOWTO_SVG = '<svg viewBox="0 0 1000 620" role="img" aria-label="Claude Code を中心に、左に H3 Studio とその先の ComfyUI の H3 Image・GPT Image API、右に bpy とビューワー、下に Pixal3D がつながる図"><defs><marker id="hw-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><g font-family="Zen Kaku Gothic New, sans-serif" fill="currentColor"><text x="160" y="24" text-anchor="middle" font-size="14" opacity=".6">絵（デザイン）</text><text x="840" y="24" text-anchor="middle" font-size="14" opacity=".6">形を作って確かめる</text><g class="hw-acc" stroke-width="3" fill="none"><line x1="404" y1="280" x2="284" y2="280"/><line x1="588" y1="246" x2="716" y2="176"/><line x1="588" y1="330" x2="716" y2="392"/><line x1="500" y1="376" x2="500" y2="510"/></g><g stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 5" fill="none" opacity=".7"><line x1="160" y1="238" x2="160" y2="164" marker-end="url(#hw-ar)"/><line x1="160" y1="322" x2="160" y2="422" marker-end="url(#hw-ar)"/><line x1="840" y1="206" x2="840" y2="352" marker-end="url(#hw-ar)"/></g><g font-size="13"><text x="344" y="268" text-anchor="middle">依頼を書く</text><text x="344" y="302" text-anchor="middle" opacity=".7">絵が届く</text><text x="652" y="196" text-anchor="middle" transform="rotate(-29 652 196)">Python のコード</text><text x="656" y="258" text-anchor="middle" transform="rotate(-29 656 258)" opacity=".7">形・絵・検査の数</text><text x="660" y="346" text-anchor="middle" transform="rotate(26 660 346)">撮って確かめる</text><text x="512" y="436">選んだ絵</text><text x="512" y="458" opacity=".7">点群（下敷き）</text><text x="168" y="192" font-size="12" opacity=".8">形の案（無料）</text><text x="168" y="376" font-size="12" opacity=".8">仕上げの絵（有料）</text><text x="848" y="284" font-size="12" opacity=".8">模型を表示</text></g><circle class="hw-hub" cx="500" cy="280" r="96"/><text class="hw-hubt" x="500" y="274" text-anchor="middle" font-size="26" font-weight="700">Claude Code</text><text class="hw-hubt" x="500" y="302" text-anchor="middle" font-size="13">考える・書く・頼む・直す</text><g stroke="currentColor" stroke-width="1.6" fill="none"><rect x="24" y="36" width="272" height="128" rx="12" stroke-dasharray="4 4" opacity=".75"/><rect x="40" y="74" width="240" height="76" rx="10"/><rect x="40" y="240" width="240" height="80" rx="10"/><rect x="40" y="424" width="240" height="80" rx="10"/><rect x="720" y="126" width="240" height="80" rx="10"/><rect x="720" y="356" width="240" height="80" rx="10"/><rect x="380" y="512" width="240" height="80" rx="10"/></g><g text-anchor="middle"><text x="160" y="110" font-size="19" font-weight="700">H3 Image</text><text x="160" y="134" font-size="13" opacity=".7">画像モデル</text><text x="40" y="58" text-anchor="start" font-size="14" font-weight="700">ComfyUI（手元）</text><text x="160" y="276" font-size="19" font-weight="700">H3 Studio</text><text x="160" y="300" font-size="13" opacity=".7">絵の依頼の受付</text><text x="160" y="460" font-size="19" font-weight="700">GPT Image API</text><text x="160" y="484" font-size="13" opacity=".7">高品質の画像モデル</text><text x="840" y="162" font-size="19" font-weight="700">bpy</text><text x="840" y="186" font-size="13" opacity=".7">画面のない Blender</text><text x="840" y="392" font-size="19" font-weight="700">ビューワー</text><text x="840" y="416" font-size="13" opacity=".7">ブラウザで模型を見る</text><text x="500" y="548" font-size="19" font-weight="700">Pixal3D</text><text x="500" y="572" font-size="13" opacity=".7">絵 1 枚から立体を推し量る</text></g></g></svg>';
+  function howto() {   // 作り方：Claude Code が道具をつなぐ図と、短い説明（目次の下）
+    const sec = el('section', 'howto');
+    sec.append(el('h2', null, '作り方'),
+      el('p', null, '人が題材と案を選び、Claude Code が道具をつないで形にする。絵は H3 Studio に頼み（形の案は ComfyUI の H3 Image、仕上げは GPT Image）、Pixal3D の点群とともに下敷きにする。部品はすべて bpy（画面のない Blender）で Python のコードから組み、ビューワーで撮って確かめては直す。'));
+    const fig = el('figure'); fig.innerHTML = HOWTO_SVG; sec.append(fig);
+    return sec;
+  }
+
+  async function showIndex() {
+    document.title = '機械の図鑑';
+    if (spy) { spy.disconnect(); spy = null; }
+    app.replaceChildren();
+    const hd = el('header', 'top');
+    const eb = el('div', 'eyebrow'); const b = el('span'); b.append(el('b', null, '図鑑')); eb.append(b, el('span', null, 'Blender で組み立てた機械'));
+    hd.append(eb, el('h1', null, '機械の図鑑'),
+      el('p', 'lede', 'AI が Blender のスクリプトで組み立てた機械を、題材ごとに収める。展示の絵（ショールーム）、図鑑の線画と輪切り、仕組み、確かめた数。寸法は、架空の機械は設計の値、実在の機械は公表の値と推定を分けて書く。'));
+    app.append(hd);
+    let list;
+    try { list = await getJSON('themes.json'); } catch (e) { app.append(el('p', 'status', '目次を読めませんでした。ページを開き直してください。')); return; }
+    app.append(el('div', 'count', `収録 ${list.length} 題材`));
+    const shelf = el('div', 'shelf');
+    list.slice().sort((a, b) => a.no - b.no).forEach(t => {
+      const a = el('a', 'entry'); a.href = '#' + encodeURIComponent(t.id);
+      const th = el('div', 'thumb'); const img = el('img'); img.src = safeSrc('.', t.thumb); img.alt = t.title; img.width = t.w; img.height = t.h; th.append(img);
+      const meta = el('div', 'meta'); meta.append(el('b', null, 'No.' + String(t.no).padStart(2, '0')), el('span', null, t.kind), el('span', null, t.date), el('span', null, `部品 ${t.parts}`));
+      a.append(th, meta, el('h3', null, t.title), el('p', null, t.blurb));
+      shelf.append(a);
+    });
+    app.append(shelf, howto(), footer(['機械の図鑑', '題材は増えていく']));
+  }
+
+  async function showTheme(id) {
+    let list, t;
+    try { list = await getJSON('themes.json'); } catch (e) { list = []; }
+    const entry = list.find(x => x.id === id);
+    if (!entry) { showIndex(); return; }
+    try { t = await getJSON(`${id}/theme.json`); } catch (e) { app.replaceChildren(el('p', 'status', 'この題材を読めませんでした。')); return; }
+    document.title = `${t.title} — 機械の図鑑`;
+    const dir = id;
+    if (spy) { spy.disconnect(); spy = null; }
+    app.replaceChildren();
+    const hd = el('header', 'top');
+    const back = el('a', 'back', '← 図鑑の目次'); back.href = '#';
+    const eb = el('div', 'eyebrow'); const b = el('span'); b.append(el('b', null, 'No.' + String(t.no).padStart(2, '0')));
+    eb.append(b, el('span', null, t.kind), el('span', null, '実行 ' + t.run), el('span', null, t.date));
+    hd.append(back, eb, el('h1', null, t.title), el('p', 'lede', t.lede));
+    if (t.links && t.links.length) {                 // 関連のページ（https だけ）
+      const p = el('p', 'links');
+      t.links.forEach(l => { if (!/^https:\/\//.test(l.href || '')) return; const a = el('a', null, l.text + ' ↗'); a.href = l.href; a.target = '_blank'; a.rel = 'noopener'; p.append(a); });
+      hd.append(p);
+    }
+    app.append(hd);
+    if (t.hero) { const h = figure(dir, t.hero); h.classList.add('hero'); h.querySelector('img').loading = 'eager'; app.append(h); }
+    if (t.specs) {
+      const dl = el('dl', 'specs');
+      t.specs.forEach(([dt, dd, unit]) => { const d = el('div'); const v = el('dd', null, dd); if (unit) v.append(el('small', null, unit)); d.append(el('dt', null, dt), v); dl.append(d); });
+      app.append(dl);
+      if (t.specNote) app.append(el('p', 'note', t.specNote));
+    }
+    const toc = el('nav', 'toc'); toc.setAttribute('aria-label', 'このページの節');
+    const home = el('a', null, '← 目次'); home.href = '#'; toc.append(home);
+    app.append(toc);
+    if (t.video) {   // デモ映像（tools/video/ で作った mp4）。大きな絵のすぐ下だと同じ絵が 2 枚続くので、寸法の下に節として置く
+      const sec = el('section'); sec.append(head2({title: '映像', tag: 'MOVIE'}));
+      const fg = el('figure');
+      const v = el('video'); v.src = safeSrc(dir, t.video.src); v.controls = true; v.muted = true; v.playsInline = true; v.preload = 'metadata';
+      if (t.video.poster) v.poster = safeSrc(dir, t.video.poster);
+      v.style.cssText = 'display:block;width:100%;height:auto;border-radius:2px;background:#e9eaec';
+      v.addEventListener('error', () => { sec.remove(); toc.querySelectorAll('button').forEach(b => { if (b.textContent === '映像') b.remove(); }); });   // 映像ファイルが置かれていなければ節ごと出さない
+      const cap = el('figcaption'); cap.append(rich(t.video.cap || ''));
+      fg.append(v, cap); sec.append(fg); app.append(sec);
+    }
+    for (const s of t.sections || []) {
+      const sec = el('section');
+      if (s.type === 'feature') {
+        const row = el('div', 'feature');
+        const card = el('div', 'card'); card.append(el('h3', null, s.card.title));
+        const dl = el('dl'); s.card.rows.forEach(([k, v]) => dl.append(el('dt', null, k), el('dd', null, v))); card.append(dl);
+        if (s.card.text) card.append(el('p', null, s.card.text));
+        row.append(figure(dir, s.figure), card);
+        sec.style.paddingTop = '28px';
+        sec.append(row); app.append(sec); continue;
+      }
+      sec.append(head2(s));
+      if (s.intro) sec.append(el('p', 'intro', s.intro));
+      if (s.type === 'figures') {
+        const g = el('div', `grid c${s.cols || 2}` + (s.plate && (s.cols || 2) > 2 ? ' plates' : ''));
+        const box = boxOf(s.items);
+        s.items.forEach(f => g.append(figure(dir, f, s.plate, box)));
+        sec.append(g);
+      } else if (s.type === 'tables') {
+        const cols = el('div', s.wide ? null : 'cols');
+        s.tables.forEach(tb => {
+          const box = el('div', 'tablebox'); const table = el('table'); const thead = el('thead'); const tr = el('tr');
+          tb.head.forEach(h => tr.append(el('th', null, h))); thead.append(tr);
+          const tbody = el('tbody'); tb.rows.forEach(r => { const row = el('tr'); r.forEach(c => row.append(el('td', null, c))); tbody.append(row); });
+          table.append(thead, tbody); box.append(table); cols.append(box);
+        });
+        sec.append(cols);
+      } else if (s.type === 'process') {
+        const cols = el('div', 'cols');
+        const ol = el('ol', 'steps'); s.steps.forEach(x => { const li = el('li'); const sp = el('span'); sp.append(rich(x)); li.append(sp); ol.append(li); });
+        const ul = el('ul', 'checks'); s.checks.forEach(x => { const li = el('li'); li.append(rich(x)); ul.append(li); });
+        const right = el('div'); right.append(ul);
+        cols.append(ol, right); sec.append(cols);
+      } else if (s.type === 'list') {
+        const ul = el('ul', 'left'); s.items.forEach(x => { const li = el('li'); li.append(rich(x)); ul.append(li); });
+        sec.append(ul);
+      }
+      app.append(sec);
+    }
+    app.append(footer([`${t.title}（${t.kind}）`, `実行 ${t.run} · ${t.date}`, t.dimNote || '']));
+    // 節の目次：見出しのある節ごとに 1 つ。押すとその節へ動く（# は題材の切り替えに使うので、場所は変えない）
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const marks = [];
+    app.querySelectorAll('section').forEach(sec => {
+      const h = sec.querySelector('h2'); if (!h) return;
+      const b = el('button', null, h.firstChild ? h.firstChild.textContent : h.textContent); b.type = 'button';
+      b.addEventListener('click', () => sec.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'start'}));
+      toc.append(b); marks.push([sec, b]);
+    });
+    if ('IntersectionObserver' in window && marks.length) {
+      spy = new IntersectionObserver(es => {
+        es.forEach(e => {
+          if (!e.isIntersecting) return;
+          marks.forEach(([sec, b]) => b.setAttribute('aria-current', String(sec === e.target)));
+          const b = marks.find(m => m[0] === e.target)[1];
+          if (b.offsetLeft < toc.scrollLeft || b.offsetLeft + b.offsetWidth > toc.scrollLeft + toc.clientWidth) toc.scrollLeft = b.offsetLeft - 24;
+        });
+      }, {rootMargin: '-45% 0px -50% 0px'});
+      marks.forEach(([sec]) => spy.observe(sec));
+    }
+  }
+
+  function route() {
+    const id = decodeURIComponent(location.hash.replace(/^#/, ''));
+    (id ? showTheme(id) : showIndex()).then(() => window.scrollTo(0, 0));
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+
+</body></html>
