@@ -4,6 +4,14 @@
 // categories.js so the item shows up on the right category page.
 const APPS = [
   {
+    name: "AIモデリング検証ログ 2026-12-21：sand3d 1.8.0",
+    description: "LLM向け3DモデリングPython「sand3d」に入ったUV展開と手続き型テクスチャをCPUで実際に試し、336三角形＋PBRマップのGLBを書き出した記録です。画像から sand3d のコードを書くDust、PBRマップ推定のComfy Tatamiも紹介します。",
+    path: "ai-modeling-lab-2026-12-21.html",
+    date: "2026-12-21",
+    icon: "🔬",
+    category: "ai-modeling-lab",
+  },
+  {
     name: "機械の図鑑",
     description: "AIがBlenderのスクリプト（bpy）で組み立てた機械を、題材ごとに収めた図鑑。F1シャシー、ジェットエンジン、機械式腕時計、歩行ロボットなど14題材を、展示の絵・線画と輪切り・仕組み・寸法で紹介します。",
     path: "apps/machine-zukan/",
