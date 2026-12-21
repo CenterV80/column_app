@@ -4,6 +4,14 @@
 // categories.js so the item shows up on the right category page.
 const APPS = [
   {
+    name: "AIモデリング検証ログ 2026-12-22：ActionMeshV2",
+    description: "手持ちのメッシュを動画どおりに動かすMetaの新モデル「ActionMeshV2」を調べ、変形と書き出しの部分をCPUで動かしてテクスチャ付きのスキンGLBを作った記録です。Anthropicの「Claude 3D Builds」も紹介します。",
+    path: "ai-modeling-lab-2026-12-22.html",
+    date: "2026-12-22",
+    icon: "🔬",
+    category: "ai-modeling-lab",
+  },
+  {
     name: "AIモデリング検証ログ 2026-12-21：sand3d 1.8.0",
     description: "LLM向け3DモデリングPython「sand3d」に入ったUV展開と手続き型テクスチャをCPUで実際に試し、336三角形＋PBRマップのGLBを書き出した記録です。画像から sand3d のコードを書くDust、PBRマップ推定のComfy Tatamiも紹介します。",
     path: "ai-modeling-lab-2026-12-21.html",
