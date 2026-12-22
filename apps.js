@@ -4,6 +4,14 @@
 // categories.js so the item shows up on the right category page.
 const APPS = [
   {
+    name: "AIモデリング検証ログ 2026-12-23：Davinci3D",
+    description: "AIエージェントにBlenderで寸法どおりの部品を作らせ、数値で検証するMCPサーバー「Davinci3D」を、LinuxのヘッドレスモードでCPUだけで動かした記録です。画像1枚から広い3D空間を作るWorld Labsの「Martel」も紹介します。",
+    path: "ai-modeling-lab-2026-12-23.html",
+    date: "2026-12-23",
+    icon: "🔬",
+    category: "ai-modeling-lab",
+  },
+  {
     name: "AIモデリング検証ログ 2026-12-22：ActionMeshV2",
     description: "手持ちのメッシュを動画どおりに動かすMetaの新モデル「ActionMeshV2」を調べ、変形と書き出しの部分をCPUで動かしてテクスチャ付きのスキンGLBを作った記録です。Anthropicの「Claude 3D Builds」も紹介します。",
     path: "ai-modeling-lab-2026-12-22.html",
