@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI開発の共通雛形を3環境に分ける</title>
+<link rel="stylesheet" href="hub.css">
+<style>
+#hub{max-width:960px;padding:32px 20px}
+article{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:32px}
+h1{font-size:clamp(25px,4vw,36px);line-height:1.35;margin:0 0 12px;letter-spacing:-.03em}
+h2{font-size:21px;margin:42px 0 14px;border-bottom:1px solid #e2e8f0;padding-bottom:10px}
+h3{font-size:16px;margin:0 0 8px}
+p{font-size:15px;line-height:1.8;margin:10px 0;color:#475569}
+time{font-size:12px;color:#64748b}
+.lead{font-size:17px;color:#20344a;font-weight:650}
+figure{margin:14px 0 20px;padding:18px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px}
+figcaption{font-size:12px;line-height:1.6;color:#64748b;margin-top:13px;text-align:center}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.node{border:1px solid #cbd5e1;border-radius:9px;background:white;padding:13px;line-height:1.65;font-size:14px;text-align:center;min-width:0;overflow-wrap:anywhere}
+.node strong{display:block;font-size:15px}
+.node small{display:block;font-size:12px;color:#475569}
+.prod{background:#edf2f7;border-color:#a6b8ca;color:#344b63}
+.clean{background:#eff6ff;border-color:#93baf9;color:#194c8f}
+.know{background:#fff7ed;border-color:#f0b87c;color:#904d16}
+.good{background:#ecfdf5;border-color:#86c8aa;color:#166044}
+.bad{background:#fff1f2;border-color:#f0a3af;color:#9f2441}
+.arrow{text-align:center;color:#64748b;font-size:22px;line-height:1.2;margin:8px 0;font-weight:bold}
+.split{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.chain{display:flex;align-items:stretch;gap:8px}
+.chain .node{flex:1}.chain .arrow{align-self:center;margin:0}
+.tasks{text-align:left;display:flex;flex-direction:column;gap:7px;margin:12px 0 0;padding:0;list-style:none}
+.tasks li{padding:7px 8px;background:#ffffffba;border-radius:5px;font-size:13px}
+.pill{display:inline-block;border:1px solid #cbd5e1;border-radius:6px;padding:4px 8px;margin:3px;font-size:12px;background:white}
+.pill.hot{border-color:#5b93df;background:#dbeafe;color:#194c8f}
+.pill.mute{color:#64748b;background:#edf2f7}
+.box-title{font-size:12px;font-weight:700;letter-spacing:.06em;margin-bottom:8px}
+.center{max-width:440px;margin:auto}
+.callout{padding:14px 18px;border-left:4px solid #23815f;border-radius:5px;background:#ecfdf5;font-weight:650;color:#166044}
+.diff{display:grid;grid-template-columns:100px 1fr;gap:6px;font-size:13px;text-align:left}
+.diff dt{font-weight:700;color:#344b63}.diff dd{margin:0;overflow-wrap:anywhere}
+.meter{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;padding:7px;border:1px dashed #adb9c7;border-radius:7px;background:#fff}
+.meter span{height:23px;min-width:20px;padding:1px 7px;background:#dce3ec;border-radius:3px;font-size:11px;line-height:21px}
+.meter .active{background:#c5ddff;color:#194c8f}
+.checks{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.checks div{padding:9px;border:1px solid #d5dfeb;border-radius:7px;background:#fff;font-size:13px}
+.summary{font-weight:700;font-size:17px;border-top:1px solid #cbd5e1;padding-top:18px;color:#20344a}
+@media(max-width:650px){article{padding:20px 15px}#hub{padding:20px 10px}.grid,.two,.split{grid-template-columns:1fr}.chain{flex-direction:column}.chain .arrow{transform:rotate(90deg)}figure{padding:12px}h2{margin-top:32px}.diff{grid-template-columns:83px 1fr}}
+</style>
+</head>
+<body>
+<main id="hub">
+<a class="back-link" href="categories/ai-coding/index.html">← AIコーディングに戻る</a>
+<article>
+<time datetime="2026-12-23">2026.12.23</time>
+<h1>AI開発の共通雛形を3環境に分ける</h1>
+<p class="lead">アセット生産を止めない。知見の追加も止めない。<br>増え続けるコンテキストだけを整理する。</p>
+
+<h2>1. なぜ整理が必要なのか</h2>
+<figure>
+<div class="grid two">
+<div class="node bad"><div class="box-title">従来：全部を読み込む</div><div class="meter"><span>共通</span><span>仕様</span><span>例外</span><span>履歴</span><span>失敗談</span><span>作法</span><span>別作業</span><span>追加</span></div><div class="arrow">↓</div><strong>AIの作業コンテキスト</strong><small>無関係な指示・重複・矛盾が混在しやすい</small></div>
+<div class="node good"><div class="box-title">改善：必要な情報だけ読む</div><div class="meter"><span class="active">共通</span><span class="active">今回の仕様</span><span class="active">関連知見</span></div><div class="arrow">↓</div><strong>AIの作業コンテキスト</strong><small>関連性の高い情報に集中できる</small></div>
+</div>
+<figcaption>概念図。長いコンテキストが常に悪いわけではなく、不要な情報の混入が問題になる。</figcaption>
+</figure>
+
+<h2>2. 3環境を並行稼働する</h2>
+<figure>
+<div class="node center"><strong>現行の共通雛形</strong><small>基準バージョンを固定</small></div>
+<div class="arrow">↓ 分岐 ↓</div>
+<div class="split">
+<div class="node prod"><strong>旧環境</strong><small>生産を継続</small><ul class="tasks"><li>アセット量産</li><li>マニュアル整備</li><li>発注側の「できることリスト」</li></ul></div>
+<div class="node clean"><strong>整理環境</strong><small>雛形の構造改善</small><ul class="tasks"><li>切り分けルール</li><li>マージルール</li><li>新旧比較・検証</li></ul></div>
+<div class="node know"><strong>知見追加環境</strong><small>メンバーの活動を継続</small><ul class="tasks"><li>新しい知見の追加</li><li>基準からの差分の明示化</li><li>適用条件・検証結果の記録</li></ul></div>
+</div>
+<figcaption>役割を分離して並行作業。旧環境の雛形は原則固定し、得られた新知見は知見追加環境に記録する。</figcaption>
+</figure>
+
+<h2>3. 旧環境：発注と量産を整える</h2>
+<figure>
+<div class="chain">
+<div class="node prod"><strong>できることリスト</strong><small>対応可能な種類・品質・制約・サンプル</small></div><div class="arrow">→</div>
+<div class="node"><strong>発注</strong><small>仕様・資料・納品形式</small></div><div class="arrow">→</div>
+<div class="node prod"><strong>マニュアルに沿って量産</strong><small>手順・チェック・再生成</small></div><div class="arrow">→</div>
+<div class="node good"><strong>アセット納品</strong><small>品質確認済み成果物</small></div>
+</div>
+<figcaption>発注側には能力と制約を伝え、制作側には再現できる手順を用意する。</figcaption>
+</figure>
+
+<h2>4. 整理環境：コンテキストの切り分け</h2>
+<figure>
+<div class="node center"><strong>既存の指示・知見を棚卸し</strong><small>重複・矛盾・陳腐化・依存関係を確認</small></div>
+<div class="arrow">↓ 分類 ↓</div>
+<div class="grid">
+<div class="node clean"><strong>常時参照</strong><small>全作業に必須の制約<br>最小限の共通指示</small></div>
+<div class="node clean"><strong>条件付き参照</strong><small>生成・修正・検証など<br>作業ごとのルール</small></div>
+<div class="node"><strong>参考・保留</strong><small>事例・失敗履歴・廃止候補<br>必要な時だけ参照</small></div>
+</div>
+<div class="arrow">↓</div>
+<div class="node good center"><strong>参照インデックス</strong><small>何を・いつ読むかを明示</small></div>
+<figcaption>切り分けは文字数だけでなく、意味・用途・依存関係を基準にする。</figcaption>
+</figure>
+<figure>
+<div class="chain">
+<div class="node"><strong>共通指示</strong><small>AGENTS.md 等</small></div><div class="arrow">→</div>
+<div class="node"><strong>タスクを判定</strong><small>例：メッシュ検証</small></div><div class="arrow">→</div>
+<div class="node clean"><strong>必要資料のみ参照</strong><div><span class="pill hot">検証ルール</span><span class="pill mute">生成手順</span><span class="pill mute">発注例</span></div><small>青色のみ読み込む例</small></div><div class="arrow">→</div>
+<div class="node good"><strong>実行・記録</strong><small>独立タスクは別セッション</small></div>
+</div>
+<figcaption>必要時参照の流れ。読み込んだ情報はセッション中に蓄積するため、独立した作業は分ける。</figcaption>
+</figure>
+
+<h2>5. 知見追加環境：差分を積み上げる</h2>
+<figure>
+<div class="grid"><div class="node"><strong>メンバー A</strong><small>知見・検証</small></div><div class="node"><strong>メンバー B</strong><small>知見・検証</small></div><div class="node"><strong>メンバー C</strong><small>知見・検証</small></div></div>
+<div class="arrow">↓ 差分を追加 ↓</div>
+<div class="node know center"><strong>共通の差分ストック</strong><span class="pill">差分 A</span><span class="pill">差分 B</span><span class="pill">差分 C</span><small>既存の雛形全体を書き換えない</small></div>
+<div class="arrow">↓</div>
+<div class="node clean center"><strong>整理担当が分類・統合</strong><small>メンバーは発見・検証・記録に集中</small></div>
+<figcaption>知識の増加と、常時読み込むコンテキストの増加を分離する。</figcaption>
+</figure>
+<figure>
+<div class="grid two">
+<div class="node"><strong>差分の明示化（記入例）</strong><dl class="diff"><dt>基準版</dt><dd>v1.0（例）</dd><dt>問題</dt><dd>出力形式の不一致</dd><dt>変更前</dt><dd>形式指定なし</dd><dt>変更後</dt><dd>発注時に形式を指定</dd><dt>適用条件</dt><dd>アセット書き出し時</dd><dt>検証結果</dt><dd>未検証／再現済みを記入</dd></dl></div>
+<div class="node know"><strong>差分の状態</strong><div class="node">未整理</div><div class="arrow">↓</div><div class="node">レビュー待ち</div><div class="arrow">↓</div><div class="grid two"><div class="node good">採用</div><div class="node">保留・不採用</div></div><small>理由を記録し、元の知見は保存</small></div>
+</div>
+<figcaption>差分フォーマット案。上記は架空の記入例であり、実際の検証結果ではない。</figcaption>
+</figure>
+
+<h2>6. マージルール：意味単位で統合</h2>
+<figure>
+<div class="grid two"><div class="node clean"><strong>整理済み雛形</strong><small>共通・条件付き・参考へ分離</small></div><div class="node know"><strong>追加知見の差分</strong><small>基準版・変更理由・検証結果</small></div></div>
+<div class="arrow">↓ 合流 ↓</div>
+<div class="node center"><strong>レビュー</strong><div class="checks"><div>□ 適用条件は明確か</div><div>□ 重複・矛盾はないか</div><div>□ 既存ルールを壊さないか</div><div>□ 再現・検証できるか</div></div></div>
+<div class="arrow">↓</div>
+<div class="grid two"><div class="node good"><strong>採用</strong><small>適切な参照先へ反映</small></div><div class="node"><strong>保留</strong><small>再検証・追加情報を待つ</small></div></div>
+<figcaption>ファイルの移動や分割で行単位のマージが難しくなるため、差分の意図を確認して取り込む。</figcaption>
+</figure>
+
+<h2>7. 検証から新環境への移行まで</h2>
+<figure>
+<div class="node center"><strong>同一のアセット生成タスク</strong><small>モデル・入力・設定・評価条件を揃える</small></div><div class="arrow">↓ 同条件で比較 ↓</div>
+<div class="grid two"><div class="node prod"><strong>旧環境</strong><small>基準となる実績</small></div><div class="node clean"><strong>整理環境＋採用済み差分</strong><small>次世代雛形の候補</small></div></div>
+<div class="arrow">↓</div>
+<div class="node"><strong>評価項目</strong><div class="checks"><div>生成成功率・品質</div><div>修正回数・指示遵守</div><div>トークン消費量</div><div>処理時間・再現性</div></div></div>
+<div class="arrow">↓ 移行判定 ↓</div>
+<div class="grid two"><div class="node good"><strong>基準を満たす</strong><small>新環境をリリース<br>旧版は復旧用に保存</small></div><div class="node bad"><strong>未達</strong><small>旧環境で生産継続<br>整理環境で改善・再検証</small></div></div>
+<figcaption>改善効果は仮定せず、同条件の比較で確認してから切り替える。</figcaption>
+</figure>
+<p class="callout">止めるのは知見の追加ではない。無秩序なコンテキストの増加だけ。</p>
+<p class="summary">生産・整理・知見蓄積を分離し、検証された知識を必要な時に使える仕組みへ。</p>
+</article>
+</main>
+</body>
+</html>

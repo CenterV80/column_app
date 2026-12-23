@@ -4,6 +4,14 @@
 // categories.js so the item shows up on the right category page.
 const APPS = [
   {
+    name: "AI開発の共通雛形を3環境に分ける",
+    description: "アセット量産を続けながら、コンテキストを整理し、新しい知見を差分として蓄積する3環境運用。切り分け・マージ・移行判定までを図で解説します。",
+    path: "ai-context-three-environments.html",
+    date: "2026-12-23",
+    icon: "🧩",
+    category: "ai-coding",
+  },
+  {
     name: "AIモデリング検証ログ 2026-12-23：Davinci3D",
     description: "AIエージェントにBlenderで寸法どおりの部品を作らせ、数値で検証するMCPサーバー「Davinci3D」を、LinuxのヘッドレスモードでCPUだけで動かした記録です。画像1枚から広い3D空間を作るWorld Labsの「Martel」も紹介します。",
     path: "ai-modeling-lab-2026-12-23.html",
