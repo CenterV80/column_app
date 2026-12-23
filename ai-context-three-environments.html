@@ -47,6 +47,21 @@ figcaption{font-size:12px;line-height:1.6;color:#64748b;margin-top:13px;text-ali
 .checks div{padding:9px;border:1px solid #d5dfeb;border-radius:7px;background:#fff;font-size:13px}
 .summary{font-weight:700;font-size:17px;border-top:1px solid #cbd5e1;padding-top:18px;color:#20344a}
 @media(max-width:650px){article{padding:20px 15px}#hub{padding:20px 10px}.grid,.two,.split{grid-template-columns:1fr}.chain{flex-direction:column}.chain .arrow{transform:rotate(90deg)}figure{padding:12px}h2{margin-top:32px}.diff{grid-template-columns:83px 1fr}}
+
+.compare{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}
+.env-card{border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;background:white;display:flex;flex-direction:column;min-width:0}
+.env-head{padding:13px;text-align:center;border-bottom:1px solid #dbe3ee}
+.env-head h3{margin:0;font-size:17px}.env-head small{font-size:12px}
+.env-section{padding:10px 11px;border-bottom:1px solid #e2e8f0;flex:1}
+.env-section:last-child{border-bottom:0}
+.env-section h4{margin:0 0 6px;font-size:13px;display:flex;align-items:center;gap:6px}
+.env-section h4 span{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:5px;font-size:14px}
+.env-section ul{margin:0;padding:0 0 0 17px;font-size:13px;line-height:1.65;color:#334155}
+.env-section li+li{margin-top:4px}
+.plus h4{color:#166044}.plus h4 span{background:#dcfce7}.minus h4{color:#9f2441}.minus h4 span{background:#ffe4e6}.todo h4{color:#194c8f}.todo h4 span{background:#dbeafe}
+.baseline-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.baseline-metrics .node{padding:10px 8px}
+@media(max-width:650px){.compare{grid-template-columns:1fr}.baseline-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -71,11 +86,21 @@ figcaption{font-size:12px;line-height:1.6;color:#64748b;margin-top:13px;text-ali
 <div class="node center"><strong>現行の共通雛形</strong><small>基準バージョンを固定</small></div>
 <div class="arrow">↓ 分岐 ↓</div>
 <div class="split">
-<div class="node prod"><strong>旧環境</strong><small>生産を継続</small><ul class="tasks"><li>アセット量産</li><li>マニュアル整備</li><li>発注側の「できることリスト」</li></ul></div>
+<div class="node prod"><strong>旧環境</strong><small>生産・最適化の比較基準</small><ul class="tasks"><li>アセット量産</li><li>マニュアル整備</li><li>発注側の「できることリスト」</li><li>評価基準の確立</li></ul></div>
 <div class="node clean"><strong>整理環境</strong><small>雛形の構造改善</small><ul class="tasks"><li>切り分けルール</li><li>マージルール</li><li>新旧比較・検証</li></ul></div>
 <div class="node know"><strong>知見追加環境</strong><small>メンバーの活動を継続</small><ul class="tasks"><li>新しい知見の追加</li><li>基準からの差分の明示化</li><li>適用条件・検証結果の記録</li></ul></div>
 </div>
 <figcaption>役割を分離して並行作業。旧環境の雛形は原則固定し、得られた新知見は知見追加環境に記録する。</figcaption>
+</figure>
+
+<h3>3環境のメリット・デメリット・必要なタスク</h3>
+<figure>
+<div class="compare">
+<div class="env-card"><div class="env-head prod"><h3>旧環境</h3><small>生産・活用・比較基準</small></div><div class="env-section plus"><h4><span aria-hidden="true">＋</span>メリット</h4><ul><li>固定版でマニュアルを作成できる</li><li>発注側向けのできることリストを作成できる</li><li>アセット量産を継続できる</li><li>今後の最適化の評価基準を確立できる</li><li>実績・工数・実用上の課題を蓄積できる</li></ul></div><div class="env-section minus"><h4><span aria-hidden="true">−</span>デメリット</h4><ul><li>既存のコンテキストの問題が残る</li><li>新しい知見が即時反映されない</li></ul></div><div class="env-section todo"><h4><span aria-hidden="true">✓</span>必要なタスク</h4><ul><li>アセット量産</li><li>マニュアル整備</li><li>できることリストの作成</li><li>品質・成功率・工数などの記録</li><li>固定版にひもづく評価基準の作成</li></ul></div></div>
+<div class="env-card"><div class="env-head clean"><h3>整理環境</h3><small>コンテキスト最適化</small></div><div class="env-section plus"><h4><span aria-hidden="true">＋</span>メリット</h4><ul><li>不要な読み込みや重複を削減できる</li><li>指示遵守・品質の改善が期待できる</li><li>知見を必要な時に参照できる</li></ul></div><div class="env-section minus"><h4><span aria-hidden="true">−</span>デメリット</h4><ul><li>切り分けで必要な情報を見落とすリスク</li><li>整理・統合・比較検証に工数がかかる</li></ul></div><div class="env-section todo"><h4><span aria-hidden="true">✓</span>必要なタスク</h4><ul><li>切り分けルールの策定</li><li>マージルールの策定</li><li>重複・矛盾の整理</li><li>参照インデックスの整備</li><li>旧環境を基準とした性能・品質比較</li></ul></div></div>
+<div class="env-card"><div class="env-head know"><h3>知見追加環境</h3><small>差分蓄積・研究継続</small></div><div class="env-section plus"><h4><span aria-hidden="true">＋</span>メリット</h4><ul><li>メンバーの知見追加活動を止めない</li><li>新しい知識を失わず蓄積できる</li><li>旧版・整理版から独立して検証できる</li></ul></div><div class="env-section minus"><h4><span aria-hidden="true">−</span>デメリット</h4><ul><li>差分の記録・管理に手間がかかる</li><li>差分が溜まると統合の負担が増える</li><li>知見の正式採用まで時間がかかる</li></ul></div><div class="env-section todo"><h4><span aria-hidden="true">✓</span>必要なタスク</h4><ul><li>基準版からの差分の明示化</li><li>追加理由・適用条件の記録</li><li>検証結果・再現性の記録</li><li>レビュー・採用状況の管理</li><li>整理環境への差分の引き渡し</li></ul></div></div>
+</div>
+<figcaption>役割を分けることで、量産・最適化・知見追加を並行して進められる。各メリットは運用・検証によって確認する。</figcaption>
 </figure>
 
 <h2>3. 旧環境：発注と量産を整える</h2>
@@ -87,6 +112,23 @@ figcaption{font-size:12px;line-height:1.6;color:#64748b;margin-top:13px;text-ali
 <div class="node good"><strong>アセット納品</strong><small>品質確認済み成果物</small></div>
 </div>
 <figcaption>発注側には能力と制約を伝え、制作側には再現できる手順を用意する。</figcaption>
+</figure>
+
+<h3>旧環境は、今後の最適化の基準になる</h3>
+<figure>
+<div class="node prod center"><strong>固定した旧環境での制作実績</strong><small>雛形の版・タスク・入力・設定を記録</small></div>
+<div class="arrow">↓ 評価指標を蓄積 ↓</div>
+<div class="baseline-metrics">
+<div class="node"><strong>生成品質</strong><small>同一の評価基準で判定</small></div>
+<div class="node"><strong>成功率</strong><small>要求を満たした割合</small></div>
+<div class="node"><strong>制作時間</strong><small>完成までの経過時間</small></div>
+<div class="node"><strong>修正回数</strong><small>リテイクの回数</small></div>
+<div class="node"><strong>トークン消費量</strong><small>取得可能な場合に記録</small></div>
+<div class="node"><strong>人的工数</strong><small>人間の作業・介入時間</small></div>
+</div>
+<div class="arrow">↓</div>
+<div class="node good center"><strong>最適化のベースライン</strong><small>同じタスク・条件で整理環境の結果と比較</small></div>
+<figcaption>旧環境は単なる現状維持ではなく、生産環境と改善効果の比較基準を兼ねる。</figcaption>
 </figure>
 
 <h2>4. 整理環境：コンテキストの切り分け</h2>
@@ -144,7 +186,7 @@ figcaption{font-size:12px;line-height:1.6;color:#64748b;margin-top:13px;text-ali
 <div class="node center"><strong>同一のアセット生成タスク</strong><small>モデル・入力・設定・評価条件を揃える</small></div><div class="arrow">↓ 同条件で比較 ↓</div>
 <div class="grid two"><div class="node prod"><strong>旧環境</strong><small>基準となる実績</small></div><div class="node clean"><strong>整理環境＋採用済み差分</strong><small>次世代雛形の候補</small></div></div>
 <div class="arrow">↓</div>
-<div class="node"><strong>評価項目</strong><div class="checks"><div>生成成功率・品質</div><div>修正回数・指示遵守</div><div>トークン消費量</div><div>処理時間・再現性</div></div></div>
+<div class="node"><strong>評価項目</strong><div class="checks"><div>生成成功率・品質</div><div>修正回数・指示遵守</div><div>トークン消費量</div><div>制作時間・再現性</div><div>人的工数</div></div></div>
 <div class="arrow">↓ 移行判定 ↓</div>
 <div class="grid two"><div class="node good"><strong>基準を満たす</strong><small>新環境をリリース<br>旧版は復旧用に保存</small></div><div class="node bad"><strong>未達</strong><small>旧環境で生産継続<br>整理環境で改善・再検証</small></div></div>
 <figcaption>改善効果は仮定せず、同条件の比較で確認してから切り替える。</figcaption>
