@@ -4,6 +4,14 @@
 // categories.js so the item shows up on the right category page.
 const APPS = [
   {
+    name: "MiniMax H3をVRAM 12GBで動かすなら？ TelaとComfyUIの速度比較",
+    description: "8秒の参照動画生成でVRAM上限を変えた結果と、I2Vの速度差を解説。RTX 4070 Tiで試す手順も紹介します。",
+    path: "minimax-h3-tela.html",
+    date: "2026-12-28",
+    icon: "🎬",
+    category: "minimax-h3",
+  },
+  {
     name: "AI開発の共通雛形を3環境に分ける",
     description: "アセット量産を続けながら、コンテキストを整理し、新しい知見を差分として蓄積する3環境運用。切り分け・マージ・移行判定までを図で解説します。",
     path: "ai-context-three-environments.html",
