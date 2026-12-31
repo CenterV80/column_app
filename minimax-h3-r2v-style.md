@@ -8,6 +8,10 @@
 
 そこで、同じ原画と同じ乱数の種（Seed）で生成した12本を見比べた。追加学習は行っていない。
 
+**比較動画は各約5.17秒、音声なし。** 同じフレーム番号の映像を並べ、24fpsで再生する。各動画は再生ボタンを押すとループする。
+
+[通常生成とRoPE](#video-rope) ｜ [手法別](#video-methods) ｜ [参照枚数](#video-references) ｜ [強度別](#video-strength) ｜ [層とステップ](#video-window)
+
 ## 原画を圧縮するだけでタッチは消えるのか
 
 まず、画風の見本にした1枚を、動画生成に使うH3のVAEで圧縮し、そのまま画像に戻した。VAEは画像を計算しやすい数値の配列（latent）に変換し、画像に戻す部分だ。今回は原画と動画が同じ576×1024なので、この1枚は縮小せずに比較できる。
@@ -25,6 +29,12 @@
 | 通常のR2Vの冒頭 | 134.8 | 42.1 |
 
 復元画では髪の細い線も、光の中に溶ける回廊の陰影もよく残った。通常生成では髪の裏側の影や目の線が濃くなった。少なくともこの原画の変化を、静止画のVAE圧縮だけでは説明しにくい。新しい角度でも同じタッチを描けるかは、もう一つの問題だ。
+
+<figure class="comparison" id="video-rope">
+  <figcaption><strong>動画1　通常生成とUntwisting RoPE</strong><br>左が通常生成、右がUntwisting RoPE。手が目の前を通る瞬間に、髪の影とまぶたの線を見比べてほしい。</figcaption>
+  <video controls playsinline muted loop preload="metadata" width="868" height="828" aria-label="通常生成とUntwisting RoPE（無音）" src="videos/minimax-h3-r2v-style/rope.mp4#t=0.001"></video>
+  <a href="videos/minimax-h3-r2v-style/rope.mp4">動画1を単独で開く（MP4・2.4 MB）</a>
+</figure>
 
 ## 画風を参照する仕組みを変える
 
@@ -55,6 +65,12 @@ R2Vは参照画像を手本に動画を作る方法だ。今回は①全身と�
 
 原画の淡い線に近づいたと判断できるほどの差は見えなかった。一方、約3.9秒で通常版は手が目に重なり、Style Attention 0.26だけを使った版はまだ両目が見えた。手を伸ばすタイミングまで変わっている。
 
+<figure class="comparison" id="video-methods">
+  <figcaption><strong>動画2　AdaINとStyle Attention</strong><br>左からAdaINのみ（A）、Style Attentionのみ（B）、両方を併用（C）。約3.9秒で止めると、手のひらと目の重なり方が分かる。</figcaption>
+  <video controls playsinline muted loop preload="metadata" width="1304" height="828" aria-label="AdaINとStyle Attention（無音）" src="videos/minimax-h3-r2v-style/methods.mp4#t=0.001"></video>
+  <a href="videos/minimax-h3-r2v-style/methods.mp4">動画2を単独で開く（MP4・3.5 MB）</a>
+</figure>
+
 ## 画風の見本を3枚目に絞る
 
 全身と顔の設定画には白い背景があり、回廊の光の中で描かれた3枚目とは塗りも違う。そこでStyle Anchorに参照先を選ぶ機能を追加した。**通常のR2Vには引き続き3枚とも渡し、追加のStyle AttentionとAdaINだけが3枚目を見る**ようにした。以下はAdaINを0.10に固定した結果だ。
@@ -62,6 +78,12 @@ R2Vは参照画像を手本に動画を作る方法だ。今回は①全身と�
 [![原画と通常生成の下に、3枚すべてを参照した版と3枚目だけを参照した版を並べた比較](images/minimax-h3-r2v-style/single.png)](images/minimax-h3-r2v-style/single.png)
 
 **図3　画風参照を切り替える**　上段は原画と通常生成。中段は強度0.26、下段は0.50。同じ段の左が3枚すべて（All）、右が画風の見本だけ（#3）。
+
+<figure class="comparison" id="video-references">
+  <figcaption><strong>動画3　画風参照を3枚から1枚へ</strong><br>左列は3枚すべて、右列は3枚目のみ。上段は強度0.26、下段は0.50。左右で指が開くタイミングを比べられる。</figcaption>
+  <video controls playsinline muted loop preload="metadata" width="652" height="1248" aria-label="画風参照を3枚から1枚へ（無音）" src="videos/minimax-h3-r2v-style/references.mp4#t=0.001"></video>
+  <a href="videos/minimax-h3-r2v-style/references.mp4">動画3を単独で開く（MP4・3.0 MB）</a>
+</figure>
 
 | 強度 | 平均輝度 | 生成時間 | 映像で目についた変化 |
 |---|---:|---:|---|
@@ -71,6 +93,12 @@ R2Vは参照画像を手本に動画を作る方法だ。今回は①全身と�
 | 1.00 | 比較外 | 583秒 | 腕が顔に重なり、人物の大半が画面外へ出る |
 
 1.00では、対象の層で通常のAttention出力を参照側の出力にすべて置き換える。実際の映像では同じ位置に顔がなく、輝度を比べる意味も失われた。背景の色が好みに近くても、人物の動きを必要とするこのカットには使いにくい。
+
+<figure class="comparison" id="video-strength">
+  <figcaption><strong>動画4　強度を上げたときの動き</strong><br>左から強度0.50、0.70、1.00。右端では冒頭から腕が顔に重なり、途中で人物がほとんど見えなくなる。</figcaption>
+  <video controls playsinline muted loop preload="metadata" width="1304" height="828" aria-label="強度を上げたときの動き（無音）" src="videos/minimax-h3-r2v-style/strength.mp4#t=0.001"></video>
+  <a href="videos/minimax-h3-r2v-style/strength.mp4">動画4を単独で開く（MP4・3.3 MB）</a>
+</figure>
 
 ## 強度0.70のまま、効かせる場所と時期を変えた
 
@@ -93,6 +121,12 @@ R2Vは参照画像を手本に動画を作る方法だ。今回は①全身と�
 [![基準版では手首が曲がり、層を絞ると人物が正面を向き、開始を遅らせると横顔が続く](images/minimax-h3-r2v-style/motion.png)](images/minimax-h3-r2v-style/motion.png)
 
 **図5　振り向きと手の位置**　上から基準版（F）、層を絞った版（G）、開始を遅らせた版（H）。左から3秒、約3.9秒、5秒。同じ強度でも最後に視線が向く先が変わった。
+
+<figure class="comparison" id="video-window">
+  <figcaption><strong>動画5　層とステップを絞った結果</strong><br>左から基準版（F）、層を限定（G）、開始を遅らせた版（H）。最後の1秒で、視線の向きとカメラの寄りに注目してほしい。</figcaption>
+  <video controls playsinline muted loop preload="metadata" width="1304" height="828" aria-label="層とステップを絞った結果（無音）" src="videos/minimax-h3-r2v-style/window.mp4#t=0.001"></video>
+  <a href="videos/minimax-h3-r2v-style/window.mp4">動画5を単独で開く（MP4・3.7 MB）</a>
+</figure>
 
 ここで面白いのは、追加処理を入れた回数だ。層を絞ると11層×13回で143回、開始を遅らせると21層×7回で147回。回数はほぼ同じで、人物の向きは大きく変わった。実行ログでも、各条件で指定した範囲と3枚目の参照先を確認した。
 
