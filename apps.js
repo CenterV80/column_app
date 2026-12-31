@@ -4,6 +4,14 @@
 // categories.js so the item shows up on the right category page.
 const APPS = [
   {
+    name: "MiniMax H3で原画のタッチはどこまで残る？ 同じカットを12通りのR2Vで比較",
+    description: "原画の淡い線と、指越しに目を見せる動きは両立できるか。VAEでの復元からStyle Anchorの強度・層・ステップの比較まで、同一Seedで検証しました。",
+    path: "minimax-h3-r2v-style.html",
+    date: "2026-12-31",
+    icon: "🎨",
+    category: "minimax-h3",
+  },
+  {
     name: "MiniMax H3をVRAM 12GBで動かすなら？ TelaとComfyUIの速度比較",
     description: "8秒の参照動画生成でVRAM上限を変えた結果と、I2Vの速度差を解説。RTX 4070 Tiで試す手順も紹介します。",
     path: "minimax-h3-tela.html",
