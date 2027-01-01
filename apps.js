@@ -4,6 +4,14 @@
 // categories.js so the item shows up on the right category page.
 const APPS = [
   {
+    name: "MiniMax H3、14ステップで動きはどう変わる？ 標準設定とArtAiのシグマを比較",
+    description: "同じ人物設定とSeedで生成した15秒の戦闘シーンを左右に並べました。剣と槍がぶつかる瞬間をコマ送りで追い、ノイズレベルの下げ方と生成時間を比べます。",
+    path: "minimax-h3-sigma.html",
+    date: "2027-01-01",
+    icon: "⚔️",
+    category: "minimax-h3",
+  },
+  {
     name: "TRELLIS.3はローカルPCで使える？ 重みの公開状況とGPUの条件",
     description: "推論コードを入れても生成できない理由と、必要なGPUや補助モデル、TRELLIS.2との出力の違いを整理しました。",
     path: "trellis3-local.html",

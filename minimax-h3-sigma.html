@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MiniMax H3、14ステップで動きはどう変わる？ 標準設定とArtAiのシグマを比較</title>
+<meta name="description" content="同じキャラクターシートとSeedで戦闘シーンを2本生成。標準の20ステップとArtAiの14ステップを動画、コマ送り、シグマのグラフで比較します。">
+<link rel="stylesheet" href="hub.css">
+<style>
+#hub{max-width:1060px;padding:30px 22px 52px}
+article{border:1px solid #e3e1eb;border-radius:16px;background:white;padding:36px 32px;color:#242539;font-size:16px;line-height:1.9;overflow-wrap:anywhere}
+.copy{max-width:740px;margin:auto}
+h1,h2{line-height:1.45;text-wrap:pretty;letter-spacing:-.02em}
+h1{font-size:clamp(24px,3.5vw,32px);margin:0 0 6px}h2{font-size:21px;color:#5843b6;border-bottom:2px solid #eeebfe;padding-bottom:7px;margin:38px 0 12px}
+p{margin:0 0 16px}.date,figcaption,small{color:#586074;font-size:14px}
+a{color:#5843b6;text-underline-offset:3px}strong{font-weight:750}figure{margin:20px 0}img,video{display:block;width:100%;height:auto;border-radius:8px}
+video{background:#101722;aspect-ratio:1664/524}
+figcaption{margin-top:7px}
+.warning{background:#fff6e4;color:#7e4211;padding:9px 14px;border-radius:8px;font-size:14px;margin-bottom:10px}
+#tools{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:10px}
+button,summary{cursor:pointer;font-weight:600}button{font:inherit;font-size:14px;border-radius:7px;border:1px solid #d9d5ec;color:#42318b;background:#f8f7ff;padding:6px 11px;min-height:42px}
+button:hover,button:focus-visible,button[aria-pressed=true]{background:#ebe7ff}
+output{font:14px ui-monospace,monospace;margin-left:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums;margin:15px 0}
+td,th{padding:9px 10px;text-align:left;line-height:1.5;border-bottom:1px solid #e3e5ec}
+thead{background:#f6f7fb}thead th:nth-child(2){color:#075b79}thead th:nth-child(3){color:#a03e15}
+details{padding:12px 15px;border:1px solid #ddddea;border-radius:9px;margin:16px 0}
+summary{color:#4b399d}details[open] summary{margin-bottom:12px}
+code{font-size:.93em}pre{white-space:pre-wrap;background:#f5f6fa;line-height:1.65;font-size:14px;padding:14px;border-radius:6px}
+footer{border-top:1px solid #ddddea;padding-top:18px;margin-top:30px;font-size:14px}
+@media(max-width:650px){
+#hub{padding:18px 8px}article{padding:22px 14px;font-size:15px}h2{font-size:19px}
+.back-link{margin:0 8px 14px}table{font-size:13px}td,th{padding:8px 5px}
+figure.wide{margin-inline:-10px}#tools{padding:0 5px}button{font-size:13px;padding:5px 8px}
+output{margin:0 6px}figcaption{padding:0 6px}}
+</style>
+</head>
+<body>
+<main id="hub">
+<a class="back-link" href="categories/minimax-h3/">← MiniMax H3に戻る</a>
+<article>
+<div class="copy">
+<h1>MiniMax H3、14ステップで動きはどう変わる？<br>標準設定とArtAiのシグマを比較</h1>
+<p class="date"><em>公開: <time datetime="2027-01-01">2027-01-01</time></em></p>
+<p>空中で青い大剣と赤い槍がぶつかる。12.71秒で止めると、左ではまだ剣と槍の間に隙間がある。右では、もう槍の先が剣の刃に当たっている。</p>
+<p>同じキャラクターシート2枚、同じプロンプト、同じSeedで、15秒の戦闘シーンを2本作った。見比べた印象では、<strong>右のArtAi版のほうが、武器を振りかぶってからぶつけるまでの動きを追いやすかった。</strong> 生成時間も約7分56秒短くなった。</p>
+</div>
+<figure class="wide" id="compare">
+<p class="warning" id="flash"><strong>点滅に注意</strong>　戦闘中に強い閃光が入ります。特に13.5〜13.9秒付近で白く点滅します。<a href="media/h3-sigma/frames.jpg">静止画だけで比較する</a></p>
+<video id="movie" controls playsinline preload="none" poster="media/h3-sigma/poster.jpg" width="1664" height="524" aria-label="左が標準20ステップ、右がArtAi 14ステップの戦闘映像" aria-describedby="flash caption" src="media/h3-sigma/compare.mp4"></video>
+<div id="tools">
+<button data-frame="0">冒頭</button><button data-frame="168">7秒</button><button data-frame="305">12.71秒</button>
+<button data-step="-1">1コマ戻る</button><button data-step="1">1コマ進む</button>
+<button id="slow" aria-pressed="false">0.5倍速</button>
+<output id="pos">表紙は #305</output>
+</div>
+<figcaption id="caption">左がH3標準、右がArtAiの設定を取り入れた版。24fps、全362コマ。左右の同じ番号のコマを並べ、比較用に音声を省いた。<a href="media/h3-sigma/compare.mp4">動画を開く（約15 MB）</a></figcaption>
+</figure>
+<div class="copy">
+<h2>まず、武器を持つ手を追ってみる</h2>
+<p>冒頭では左の剣士がこちらを向き、右の剣士は横を向いている。目や前髪の形を見たいなら左が分かりやすい。どちらもオレンジの外はね、黄と白のワンピース、水色の靴を保っている。</p>
+<p>7秒では、左の剣士が青い弧を描いて斬り上げる一方、右では槍を持つ人物が手前へ跳んでくる。終盤は12.71秒の少し前から、手と武器の向きを追うと違いが見える。同じ瞬間に剣が当たっていないこと自体は、動きの破綻を意味しない。判断のポイントは、前後の動作が自然につながって見えるかどうかだ。</p>
+<details><summary>同じ時刻の6組を静止画で見る</summary>
+<a href="media/h3-sigma/frames.jpg"><img loading="lazy" src="media/h3-sigma/frames.jpg" width="1040" height="1992" alt="冒頭、0.96秒、7秒、10.75秒、12.71秒、最終コマにおける剣士と槍使いの比較"></a></details>
+<h2>5カットの切り替えは最大3コマ差</h2>
+<p>足元近くからの対峙、真上からの突進、低い位置での追跡、廃墟の遠景、空中戦。この5カットを一度の生成で描かせた。構図が切り替わった最初のコマを0から数えた。</p>
+<table><thead><tr><th>指定時刻</th><th>H3標準</th><th>ArtAi版</th><th>両者の差</th></tr></thead>
+<tbody>
+<tr><td>2.400秒</td><td>57</td><td>56</td><td>1コマ</td></tr>
+<tr><td>5.600秒</td><td>133</td><td>133</td><td>0コマ</td></tr>
+<tr><td>8.600秒</td><td>207</td><td>208</td><td>1コマ</td></tr>
+<tr><td>11.200秒</td><td>273</td><td>276</td><td>3コマ</td></tr>
+</tbody></table>
+<p>最後のカットは左が11.375秒、右が11.500秒に始まる。指定時刻に近いのは左だ。カットの始まりがほぼ揃っても、その中で剣が当たるタイミングや人物の動き方までは揃わなかった。</p>
+<h2 id="sigma">シグマはどこで大きく下がるか</h2>
+<p>シグマ（σ）は、生成の各段階で使うノイズレベルの設定値だ。横軸を計算の進み具合に揃えると、どのノイズレベルで何度モデルに予測させたかを比較できる。映像データに実際に残ったノイズ量は、このグラフからは分からない。</p>
+<figure><a href="media/h3-sigma/explore.html"><img src="media/h3-sigma/sigma.svg" width="1000" height="460" alt="進行率50パーセントでH3標準のシグマは0.923、ArtAi版は0.640。標準は終盤で急激に下がる"></a>
+<figcaption><a href="media/h3-sigma/explore.html">グラフを操作する →</a>　ComfyUIの9方式とArtAiの手動設定を切り替え、各ステップの値を確認できる。</figcaption></figure>
+<p>標準の <code>simple</code> は、モデルの一覧から等間隔で値を選ぶ。今回のH3では、映像用の一覧に <code>shift = 12</code> の変換が入っている。そのためσの下がり方は均等にならず、前半の10回を終えても1から0.923までしか下がらない。</p>
+<p>ArtAi版は前半の7回で0.64まで下がり、最後は0.14、0.07、0.02、0と刻む。標準は最後の1回で0.387から0へ進む。<strong>ArtAi版はステップの総数が少なくても、低ノイズ域で予測する回数は多い。</strong></p>
+<h2>14ステップで生成時間は約29％短縮</h2>
+<table><thead><tr><th>比較項目</th><th>H3標準</th><th>ArtAi版</th></tr></thead><tbody>
+<tr><td>サンプラー</td><td><code>res_multistep</code></td><td><code>er_sde</code></td></tr>
+<tr><td>シグマの設定</td><td><code>simple</code></td><td><code>ManualSigmas</code></td></tr>
+<tr><td>ステップ数</td><td>20</td><td>14</td></tr>
+<tr><td>σが0.9以上で始まる回数</td><td>12回</td><td>5回</td></tr>
+<tr><td>生成時間</td><td>1,652.5秒</td><td>1,176.4秒</td></tr>
+</tbody></table>
+<p>今回の短縮幅は476.1秒（28.8％）。各設定1本ずつの計測で、<strong>サンプラー、シグマの並び、ステップ数</strong>を同時に変えている。動きの違いにどれが効いたかはまだ分からない。次にシグマの影響を確かめるなら、どちらも <code>er_sde</code> の14ステップに揃えて <code>simple</code> と手動設定を比べたい。</p>
+<details><summary>共通条件と手動シグマの全15点</summary>
+<p>ComfyUI、MiniMax H3 Ref2VA W6A8、832×480、24fps、362コマ（約15.08秒）、Seed 20261211。BasicGuiderを使い、Turbo LoRA、Sol-Attn、アップスケールはいずれもオフ。</p>
+<p>同じ人物の全身四面図と顔の九方向図を、この順で参照画像として入力した。フレーム固定は使わず、剣士と槍使いの両方に同じ髪型と衣装を指定した。モデルに渡す時刻だけをずらす調整は行っていない。</p>
+<pre>1, 0.99, 0.975, 0.95, 0.91, 0.85, 0.76, 0.64, 0.5, 0.36, 0.24, 0.14, 0.07, 0.02, 0</pre>
+<p>隣り合う2点の間を1回の更新と数えるので、15点で14ステップになる。</p></details>
+<footer>参考にしたもの　<a href="https://x.com/tongqinai/status/2131398616279650597">ArtAiの作例</a> ／ <a href="https://x.com/tongqinai/status/2131636599507280035">公開設定</a>。ここでいうArtAi版は公開設定を手元のH3に取り入れた検証映像で、モデルと参照素材は作例と異なる。<br>
+関連記事　<a href="minimax-h3-r2v-style.html">MiniMax H3で原画のタッチはどこまで残る？</a></footer>
+</div>
+</article>
+</main>
+<script>
+const movie=document.querySelector('#movie'),pos=document.querySelector('#pos'),slow=document.querySelector('#slow');
+const frame=()=>Math.min(361,Math.floor(movie.currentTime*24+1e-5));
+function show(){pos.value='#'+frame()+' / 361　'+(frame()/24).toFixed(2)+'秒'}
+let pending=null;
+function seek(to){
+  movie.pause();
+  pending=Math.max(0,Math.min(361,to));
+  if(movie.readyState===0){movie.preload='auto';if(movie.networkState!==2)movie.load();return}
+  movie.currentTime=(pending+0.25)/24;
+  pending=null;
+  show();
+}
+movie.addEventListener('loadedmetadata',()=>{if(pending!==null)seek(pending)});
+for(const event of ['timeupdate','seeked','pause'])movie.addEventListener(event,show);
+document.querySelectorAll('[data-frame]').forEach(button=>button.onclick=()=>seek(Number(button.dataset.frame)));
+document.querySelectorAll('[data-step]').forEach(button=>button.onclick=()=>seek((pending??(movie.readyState===0?305:frame()))+Number(button.dataset.step)));
+slow.onclick=()=>{movie.playbackRate=movie.playbackRate===0.5?1:0.5};
+movie.addEventListener('ratechange',()=>slow.setAttribute('aria-pressed',String(movie.playbackRate===0.5)));
+</script>
+</body>
+</html>
