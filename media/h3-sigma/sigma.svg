@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="460" viewBox="0 0 1000 460" role="img" aria-labelledby="title">
+<title id="title">H3標準とArtAiのシグマ設定。ステップ数の半分で標準は0.923、ArtAiは0.64。</title>
+<rect width="100%" height="100%" fill="#fbfcfe"/>
+<g font-family="Segoe UI, Yu Gothic, sans-serif" font-size="16" fill="#203449">
+<text x="40" y="43" font-weight="bold" font-size="21">シグマ σ</text>
+<text x="425" y="43" fill="#066786" font-weight="bold">● H3 標準　20ステップ</text>
+<text x="690" y="43" fill="#ba4519" font-weight="bold">◆ ArtAi　14ステップ</text>
+<path d="M88 370H908 M88 84V370" fill="none" stroke="#d4dce6"/>
+<text x="75" y="376" text-anchor="end">0.00</text>
+<text x="88" y="397" text-anchor="middle">0%</text>
+<path d="M88 298.5H908 M293 84V370" fill="none" stroke="#d4dce6"/>
+<text x="75" y="304.5" text-anchor="end">0.25</text>
+<text x="293" y="397" text-anchor="middle">25%</text>
+<path d="M88 227H908 M498 84V370" fill="none" stroke="#d4dce6"/>
+<text x="75" y="233" text-anchor="end">0.50</text>
+<text x="498" y="397" text-anchor="middle">50%</text>
+<path d="M88 155.5H908 M703 84V370" fill="none" stroke="#d4dce6"/>
+<text x="75" y="161.5" text-anchor="end">0.75</text>
+<text x="703" y="397" text-anchor="middle">75%</text>
+<path d="M88 84H908 M908 84V370" fill="none" stroke="#d4dce6"/>
+<text x="75" y="90" text-anchor="end">1.00</text>
+<text x="908" y="397" text-anchor="middle">100%</text>
+<polyline fill="none" stroke="#066786" stroke-width="3" points="88.00,84.00 129.00,85.25 170.00,86.62 211.00,88.14 252.00,89.84 293.00,91.73 334.00,93.86 375.00,96.28 416.00,99.05 457.00,102.26 498.00,106.00 539.00,110.44 580.00,115.78 621.00,122.33 662.00,130.56 703.00,141.20 744.00,155.50 785.00,175.73 826.00,206.57 867.00,259.29 908.00,370.00"/>
+<circle cx="88.00" cy="84.00" r="4.5" fill="#066786"/>
+<circle cx="129.00" cy="85.25" r="4.5" fill="#066786"/>
+<circle cx="170.00" cy="86.62" r="4.5" fill="#066786"/>
+<circle cx="211.00" cy="88.14" r="4.5" fill="#066786"/>
+<circle cx="252.00" cy="89.84" r="4.5" fill="#066786"/>
+<circle cx="293.00" cy="91.73" r="4.5" fill="#066786"/>
+<circle cx="334.00" cy="93.86" r="4.5" fill="#066786"/>
+<circle cx="375.00" cy="96.28" r="4.5" fill="#066786"/>
+<circle cx="416.00" cy="99.05" r="4.5" fill="#066786"/>
+<circle cx="457.00" cy="102.26" r="4.5" fill="#066786"/>
+<circle cx="498.00" cy="106.00" r="4.5" fill="#066786"/>
+<circle cx="539.00" cy="110.44" r="4.5" fill="#066786"/>
+<circle cx="580.00" cy="115.78" r="4.5" fill="#066786"/>
+<circle cx="621.00" cy="122.33" r="4.5" fill="#066786"/>
+<circle cx="662.00" cy="130.56" r="4.5" fill="#066786"/>
+<circle cx="703.00" cy="141.20" r="4.5" fill="#066786"/>
+<circle cx="744.00" cy="155.50" r="4.5" fill="#066786"/>
+<circle cx="785.00" cy="175.73" r="4.5" fill="#066786"/>
+<circle cx="826.00" cy="206.57" r="4.5" fill="#066786"/>
+<circle cx="867.00" cy="259.29" r="4.5" fill="#066786"/>
+<circle cx="908.00" cy="370.00" r="4.5" fill="#066786"/>
+<text x="510" y="95.99912" fill="#066786" font-weight="bold">0.923</text>
+<polyline fill="none" stroke="#ba4519" stroke-width="3" points="88.00,84.00 146.57,86.86 205.14,91.15 263.71,98.30 322.29,109.74 380.86,126.90 439.43,152.64 498.00,186.96 556.57,227.00 615.14,267.04 673.71,301.36 732.29,329.96 790.86,349.98 849.43,364.28 908.00,370.00"/>
+<path transform="translate(88.00 84.00)" d="M0 -6L6 0L0 6L-6 0Z" fill="#ba4519"/>
+<path transform="translate(146.57 86.86)" d="M0 -6L6 0L0 6L-6 0Z" fill="#ba4519"/>
+<path transform="translate(205.14 91.15)" d="M0 -6L6 0L0 6L-6 0Z" fill="#ba4519"/>
+<path transform="translate(263.71 98.30)" d="M0 -6L6 0L0 6L-6 0Z" fill="#ba4519"/>
+<path transform="translate(322.29 109.74)" d="M0 -6L6 0L0 6L-6 0Z" fill="#ba4519"/>
+<path transform="translate(380.86 126.90)" d="M0 -6L6 0L0 6L-6 0Z" fill="#ba4519"/>
+<path transform="translate(439.43 152.64)" d="M0 -6L6 0L0 6L-6 0Z" fill="#ba4519"/>
+<path transform="translate(498.00 186.96)" d="M0 -6L6 0L0 6L-6 0Z" fill="#ba4519"/>
+<path transform="translate(556.57 227.00)" d="M0 -6L6 0L0 6L-6 0Z" fill="#ba4519"/>
+<path transform="translate(615.14 267.04)" d="M0 -6L6 0L0 6L-6 0Z" fill="#ba4519"/>
+<path transform="translate(673.71 301.36)" d="M0 -6L6 0L0 6L-6 0Z" fill="#ba4519"/>
+<path transform="translate(732.29 329.96)" d="M0 -6L6 0L0 6L-6 0Z" fill="#ba4519"/>
+<path transform="translate(790.86 349.98)" d="M0 -6L6 0L0 6L-6 0Z" fill="#ba4519"/>
+<path transform="translate(849.43 364.28)" d="M0 -6L6 0L0 6L-6 0Z" fill="#ba4519"/>
+<path transform="translate(908.00 370.00)" d="M0 -6L6 0L0 6L-6 0Z" fill="#ba4519"/>
+<text x="510" y="176.96" fill="#ba4519" font-weight="bold">0.640</text>
+<text x="498" y="437" text-anchor="middle">全ステップに対する進み具合（動画内の時間とは別）</text>
+</g>
+</svg>

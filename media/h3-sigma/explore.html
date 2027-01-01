@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>H3 シグマの比較</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#172d3a;font:16px/1.6 system-ui,"Yu Gothic",sans-serif}main{max-width:980px;margin:auto;padding:3vw}h1{font-size:clamp(22px,4vw,34px);letter-spacing:.03em;margin:4px 0}p{margin:6px 0 15px}small,footer{color:#47616e}section{padding:clamp(12px,2vw,24px);background:white;border:1px solid #d5dfe4;border-radius:16px;margin:12px 0}header{color:#366277;font-weight:bold;letter-spacing:.12em;font-size:13px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}label{font-weight:600;display:block}select{display:block;width:100%;font:inherit;color:inherit;background:#fff;border:1px solid #b6c5ce;border-radius:8px;margin:4px 0;padding:6px}svg{width:100%;font-family:system-ui,sans-serif;touch-action:pan-y;cursor:crosshair}input{width:100%;accent-color:#2c5876}output,b,td{font-variant-numeric:tabular-nums}b{font-size:23px}table{width:100%;border-collapse:collapse;text-align:right}td,th{padding:.35em .7em;border-bottom:1px solid #e0e6ea}summary{cursor:pointer;font-weight:650}.a{color:#066786}.b{color:#ae4616}footer{font-size:14px}.card{min-width:0;border-top:4px solid;padding-top:8px}.grid small{display:block}#note{font-size:14px;color:#506878}@media(max-width:590px){body{font-size:14px}.grid{gap:9px}b{font-size:18px}select{font-size:12px;padding:5px 0}td,th{padding:5px}.card small{font-size:12px}}
+</style>
+<main><a href='../../minimax-h3-sigma.html#sigma'>← 比較記事へ戻る</a><header>MINIMAX H3　 /　 REF2VA</header>
+<h1>シグマの下げ方を比べる</h1>
+<p>縦軸のどの範囲に点が多いかを見ると、どのノイズレベルに計算を割いたかが分かります。横軸はステップの進み具合です。動画内の時間とは異なります。</p>
+<section><div class="grid">
+<div class="card a"><label>● 系列A<select id="a" aria-label="青い系列"></select></label><b id="va"></b><small id="na"></small></div>
+<div class="card b"><label>◆ 系列B<select id="b" aria-label="橙の系列"></select></label><b id="vb"></b><small id="nb"></small></div></div>
+<svg id="chart" viewBox="0 0 850 342" role="img" aria-label="進行率ごとのシグマの比較"></svg>
+<label for="pos">ステップ進行率　<output id="pct">50%</output></label><input id="pos" type="range" min="0" max="100" step="1" value="50">
+<div id="note">つまみを動かすと、各系列の最寄りの点を表示します。末尾の0は終了位置です。</div>
+</section>
+<section><div class="grid"><div id="da"></div><div id="db"></div></div>
+<p id="detail"></p><details><summary>全ステップのシグマ値を表示</summary><table><thead><tr><th>点番号</th><th class="a">● シグマ</th><th class="b">◆ シグマ</th></tr></thead><tbody id="rows"></tbody></table></details></section>
+<footer>生成した動画は標準の simple 20回と ArtAi 14回の2本です。選択肢の変更はグラフにだけ反映されます。その他の値は生成PCのComfyUIのスケジューラーから計算しました。映像の shift は12です。ArtAi は ManualSigmas の入力値です。ER-SDE 内部の初期値の微調整は省いています。DDIM の14回指定では整数の刻みにより実際の区間数が15です。</footer>
+</main><script>
+const data={"14": {"simple": [1.0, 0.9936715, 0.9863958, 0.9778147, 0.9678511, 0.9557785, 0.9413055, 0.9230769, 0.9001573, 0.8699878, 0.8277858, 0.7667162, 0.6669258, 0.4821429, 0.0], "sgm_uniform": [1.0, 0.9937114, 0.9864881, 0.9781051, 0.9682584, 0.9565286, 0.9423177, 0.9247459, 0.9024605, 0.8732715, 0.8333833, 0.7755927, 0.6843602, 0.5188397, 0.0], "karras": [1.0, 0.7731156, 0.591866, 0.4483303, 0.3357285, 0.2482926, 0.1811494, 0.130212, 0.0920801, 0.0639501, 0.0435328, 0.0289787, 0.0188118, 0.0118694, 0.0], "exponential": [1.0, 0.7110158, 0.5055434, 0.3594493, 0.2555742, 0.1817173, 0.1292038, 0.091866, 0.0653181, 0.0464422, 0.0330212, 0.0234786, 0.0166936, 0.0118694, 0.0], "ddim_uniform": [0.9996654, 0.9932886, 0.9859533, 0.9774264, 0.9673913, 0.9554092, 0.9408528, 0.9227924, 0.8997898, 0.8694946, 0.8277858, 0.7667162, 0.6687307, 0.4858569, 0.0234834, 0.0], "beta": [1.0, 0.998042, 0.9936715, 0.9869437, 0.9774264, 0.9645587, 0.9471604, 0.9233605, 0.8897087, 0.8416724, 0.7698646, 0.6576647, 0.4821429, 0.2278481, 0.0], "normal": [1.0, 0.9931915, 0.9852805, 0.9759758, 0.9648734, 0.9513968, 0.934693, 0.9134454, 0.885508, 0.8471308, 0.7911178, 0.7016858, 0.5362117, 0.1259843, 0.0], "linear_quadratic": [1.0, 0.9964285, 0.9928572, 0.9892857, 0.9857143, 0.9821429, 0.9785714, 0.975, 0.9520408, 0.8903061, 0.7897959, 0.6505102, 0.472449, 0.2556123, 0.0], "kl_optimal": [1.0, 0.8875536, 0.786401, 0.6943018, 0.6095188, 0.5306769, 0.4566674, 0.386578, 0.3196442, 0.2552119, 0.1927094, 0.1316257, 0.0714926, 0.0118694, 0.0]}, "20": {"simple": [1.0, 0.9956332, 0.9908257, 0.9855073, 0.9795918, 0.972973, 0.9655172, 0.9570552, 0.9473684, 0.9361702, 0.9230769, 0.907563, 0.8888889, 0.8659794, 0.8372093, 0.8, 0.75, 0.6792453, 0.5714286, 0.3870968, 0.0], "sgm_uniform": [1.0, 0.9956875, 0.9909454, 0.9857063, 0.9798877, 0.9733877, 0.9660792, 0.9578015, 0.9483481, 0.9374491, 0.9247457, 0.9097494, 0.8917777, 0.8698476, 0.8424895, 0.8074031, 0.7607759, 0.6957924, 0.5989563, 0.4392449, 0.0], "karras": [1.0, 0.8394243, 0.7014769, 0.5834351, 0.4828459, 0.3975036, 0.3254313, 0.2648629, 0.2142259, 0.1721242, 0.1373237, 0.1087371, 0.0854108, 0.0665121, 0.0513174, 0.0392007, 0.0296239, 0.0221268, 0.0163186, 0.0118694, 0.0], "exponential": [1.0, 0.7918706, 0.627059, 0.4965496, 0.393203, 0.3113659, 0.2465615, 0.1952448, 0.1546086, 0.12243, 0.0969487, 0.0767708, 0.0607926, 0.0481399, 0.0381205, 0.0301865, 0.0239038, 0.0189287, 0.0149891, 0.0118694, 0.0], "ddim_uniform": [0.9958159, 0.9910273, 0.9857308, 0.9798412, 0.9732529, 0.9658335, 0.9574156, 0.9477828, 0.9366515, 0.9236431, 0.9082384, 0.8897087, 0.8669951, 0.8385007, 0.8016967, 0.7523277, 0.6826347, 0.5768143, 0.3969466, 0.0234834, 0.0], "beta": [1.0, 0.9989036, 0.9965398, 0.9930961, 0.9884475, 0.9825119, 0.975175, 0.9661483, 0.9548516, 0.9408528, 0.9233605, 0.9008883, 0.8724214, 0.8352472, 0.7866108, 0.720733, 0.6294416, 0.5037675, 0.3390765, 0.1455806, 0.0], "normal": [1.0, 0.9954491, 0.9904186, 0.9848284, 0.9785796, 0.9715487, 0.9635787, 0.9544682, 0.9439536, 0.9316829, 0.9171765, 0.8997619, 0.8784671, 0.8518327, 0.8175628, 0.771824, 0.7077024, 0.6113285, 0.4501926, 0.1259843, 0.0], "linear_quadratic": [1.0, 0.9975, 0.995, 0.9925, 0.99, 0.9875, 0.985, 0.9825, 0.98, 0.9775, 0.975, 0.963, 0.932, 0.882, 0.813, 0.725, 0.618, 0.492, 0.347, 0.183, 0.0], "kl_optimal": [1.0, 0.9217197, 0.8491047, 0.7813451, 0.7177655, 0.6577983, 0.600961, 0.5468397, 0.4950772, 0.4453612, 0.3974168, 0.3510001, 0.3058919, 0.261894, 0.218825, 0.1765169, 0.134813, 0.0935646, 0.0526294, 0.0118694, 0.0]}, "art": [1.0, 0.99, 0.975, 0.95, 0.91, 0.85, 0.76, 0.64, 0.5, 0.36, 0.24, 0.14, 0.07, 0.02, 0.0]}, el=id=>document.getElementById(id);
+const desc={simple:"H3標準。モデルのシグマ一覧から等間隔に選びます。",sgm_uniform:"モデルの時刻を等分し、終点を除いてから0を追加します。",normal:"モデルの時刻を両端込みで等分し、最後に0を追加します。",ddim_uniform:"モデルの一覧から一定の整数間隔で値を選び、逆順にします。",beta:"ベータ分布を使って、時刻の両端を細かく刻みます。",karras:"7乗の曲線で、低ノイズ域を細かく刻みます。",exponential:"シグマの値を一定の比率で下げます。",linear_quadratic:"最初は直線、途中から二次曲線で下げます。",kl_optimal:"シグマの逆正接を等間隔にします。",art:"ArtAiが直接指定した15個の値で14回更新します。"};
+const opts=['art',...['20','14'].flatMap(n=>Object.keys(data[n]).map(k=>n+'|'+k))];
+const name=k=>k==='art'?'ArtAi · 14':k.split('|')[1]+' · '+k.split('|')[0];
+function vals(k){if(k==='art')return data.art;let [n,t]=k.split('|');return data[n][t]}
+for(let id of ['a','b']){
+ const s=el(id);
+ s.innerHTML=opts.map(k=>'<option value="'+k+'">'+name(k)+'</option>').join('');
+ s.value=id==='a'?'20|simple':'art';s.onchange=update;
+}
+let x=v=>64+755*v,y=v=>293-259*v;
+function update(){
+ let p=Number(el('pos').value)/100;
+ el('pct').textContent=Math.round(p*100)+'%';
+ let html='<rect x="64" y="34" width="755" height="259" fill="#f8fafb"/>';
+ for(let i=0;i<=4;i++){let f=i/4;
+ html+='<path stroke="#dbe4e8" d="M64 '+y(f)+'H819 M'+x(f)+' 34V293"/><g font-size="18" fill="#526875"><text x="52" y="'+(y(f)+6)+'" text-anchor="end">'+f.toFixed(2)+'</text><text x="'+x(f)+'" y="321" text-anchor="middle">'+f*100+'%</text></g>'}
+ html+='<path stroke="#788c9b" stroke-dasharray="5 3" d="M'+x(p)+' 30V293"/>';
+ let arrs=[];
+ for(let id of ['a','b']){
+ let k=el(id).value,arr=vals(k),n=arr.length-1,i=Math.round(p*n),col=id==='a'?'#066786':'#b94713';
+ arrs.push(arr);
+ el('v'+id).textContent='σ '+arr[i].toFixed(4);
+ el('n'+id).textContent=i+' / '+n+' 回後　'+(i<n?'次の値 '+arr[i+1].toFixed(4):'終了');
+ const key=k==='art'?'art':k.split('|')[1];
+ el('d'+id).innerHTML='<strong class="'+id+'">'+name(k)+'</strong><p>'+desc[key]+'</p>';
+ let pts=arr.map((s,j)=>x(j/n)+','+y(s));
+ html+='<polyline fill="none" stroke-width="3.4" stroke="'+col+'" points="'+pts.join(' ')+'"/>';
+ pts.forEach((pt,j)=>{html+='<g transform="translate('+pt+')" fill="'+col+'">'+(j===i?'<circle r="11" stroke="'+col+'" stroke-width="2" fill="white"/>':'')+(id==='a'?'<circle r="5"/>':'<path d="M0 -6L6 0L0 6L-6 0Z"/>')+'</g>'});
+ }
+ el('chart').innerHTML=html;
+ el('detail').textContent='σ が 0.9 以上の開始点は、青が '+arrs[0].filter(s=>s>=.9).length+' 回、橙が '+arrs[1].filter(s=>s>=.9).length+' 回です。';
+ el('rows').innerHTML=Array.from({length:Math.max(...arrs.map(a=>a.length))},(_,i)=>'<tr><td>'+i+'</td>'+arrs.map(a=>'<td>'+(i<a.length?a[i].toFixed(6):'—')+'</td>').join('')+'</tr>').join('');
+}
+el('pos').oninput=update;
+el('chart').onclick=e=>{let r=el('chart').getBoundingClientRect();el('pos').value=Math.round(100*((e.clientX-r.left)*850/r.width-64)/755);update()};
+update();
+</script></html>
