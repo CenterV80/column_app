@@ -4,6 +4,14 @@
 // categories.js so the item shows up on the right category page.
 const APPS = [
   {
+    name: "TRELLIS.3はローカルPCで使える？ 重みの公開状況とGPUの条件",
+    description: "推論コードを入れても生成できない理由と、必要なGPUや補助モデル、TRELLIS.2との出力の違いを整理しました。",
+    path: "trellis3-local.html",
+    date: "2027-01-01",
+    icon: "🧊",
+    category: "3d-ai",
+  },
+  {
     name: "MiniMax H3で原画のタッチはどこまで残る？ 同じカットを12通りのR2Vで比較",
     description: "原画の淡い線と、指越しに目を見せる動きは両立できるか。VAEでの復元からStyle Anchorの強度・層・ステップの比較まで、同一Seedで検証しました。",
     path: "minimax-h3-r2v-style.html",
