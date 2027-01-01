@@ -1,3 +1,15 @@
+## 2027年1月
+
+### TRELLIS.3はローカルPCで使える？ 重みの公開状況とGPUの条件
+
+*公開: 2027-01-01*
+
+[Microsoft 公式プロジェクト](https://microsoft.github.io/TRELLIS.3/)
+
+形状生成コードとローカル用のWeb画面が公開されました。ただし、生成に必要な学習済みの重みは公開に承認が必要で、公式配布先はまだ確認できません。BF16対応のNVIDIA GPUが必要で、最低VRAMは未公表です。
+
+[ローカル実行の条件とTRELLIS.2との違いを読む](trellis3-local.html)
+
 ## 2026年11月
 
 ### ComfyUI-LATO2 - TRELLIS.2やHunyuan3Dの高密度メッシュを200〜5000頂点のローポリに再構築するノード
